@@ -1,1324 +1,1329 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EDST Blast Wave Parameter Calculator</title>
-  
-  <!-- CSS & Fonts -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-    }
-    .font-mono {
-      font-family: 'JetBrains Mono', monospace;
-    }
-    /* Simple custom styles for slick range inputs */
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      background: transparent;
-      cursor: pointer;
-    }
-    input[type="range"]::-webkit-slider-runnable-track {
-      background: #e2e8f0;
-      height: 6px;
-      border-radius: 3px;
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      margin-top: -5px;
-      background-color: #4f46e5;
-      height: 16px;
-      width: 16px;
-      border-radius: 50%;
-      border: 2px solid #ffffff;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
-      transition: background-color 0.15s ease;
-    }
-    input[type="range"]::-webkit-slider-thumb:hover {
-      background-color: #4338ca;
-    }
-    input[type="range"]:focus::-webkit-slider-runnable-track {
-      background: #cbd5e1;
-    }
-  </style>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EDST Blast Wave Parameter Calculator</title>
 
-  <!-- React & ReactDOM UMD (React 18) -->
-  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
-  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
-  
-  <!-- Babel Standalone for inline JSX compilation -->
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-  
-  <!-- Prop-types required by Recharts UMD -->
-  <script src="https://unpkg.com/prop-types@15.8.1/prop-types.min.js"></script>
-  
-  <!-- Recharts UMD -->
-  <script src="https://unpkg.com/recharts@2.12.7/umd/Recharts.js"></script>
+    <!-- CSS & Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+      }
+      .font-mono {
+        font-family: "JetBrains Mono", monospace;
+      }
+      /* Simple custom styles for slick range inputs */
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        background: transparent;
+        cursor: pointer;
+      }
+      input[type="range"]::-webkit-slider-runnable-track {
+        background: #e2e8f0;
+        height: 6px;
+        border-radius: 3px;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        margin-top: -5px;
+        background-color: #4f46e5;
+        height: 16px;
+        width: 16px;
+        border-radius: 50%;
+        border: 2px solid #ffffff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+        transition: background-color 0.15s ease;
+      }
+      input[type="range"]::-webkit-slider-thumb:hover {
+        background-color: #4338ca;
+      }
+      input[type="range"]:focus::-webkit-slider-runnable-track {
+        background: #cbd5e1;
+      }
+    </style>
 
-  <!-- Tailwind Custom Config -->
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
+    <!-- React & ReactDOM UMD (React 18) -->
+    <script
+      src="https://unpkg.com/react@18/umd/react.production.min.js"
+      crossorigin
+    ></script>
+    <script
+      src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"
+      crossorigin
+    ></script>
+
+    <!-- Babel Standalone for inline JSX compilation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Prop-types required by Recharts UMD -->
+    <script src="https://unpkg.com/prop-types@15.8.1/prop-types.min.js"></script>
+
+    <!-- Recharts UMD -->
+    <script src="https://unpkg.com/recharts@2.12.7/umd/Recharts.js"></script>
+
+    <!-- Tailwind Custom Config -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', "sans-serif"],
+              mono: ['"JetBrains Mono"', "monospace"],
+            },
+            colors: {
+              brand: {
+                50: "#f5f7fa",
+                100: "#e4e8f0",
+                200: "#c8d1e0",
+                300: "#9eb0cc",
+                400: "#6d88b3",
+                500: "#4a6794",
+                600: "#395179",
+                700: "#2f4263",
+                800: "#283652",
+                900: "#232f46",
+              },
+            },
           },
-          colors: {
-            brand: {
-              50: '#f5f7fa',
-              100: '#e4e8f0',
-              200: '#c8d1e0',
-              300: '#9eb0cc',
-              400: '#6d88b3',
-              500: '#4a6794',
-              600: '#395179',
-              700: '#2f4263',
-              800: '#283652',
-              900: '#232f46',
-            }
-          }
         },
-      },
-    }
-  </script>
-</head>
-<body class="bg-slate-50 text-slate-800 min-h-screen">
-  
-  <div id="root"></div>
-
-  <!-- React Component Code -->
-  <script type="text/babel">
-    const { useState, useEffect, useMemo } = React;
-    const {
-      ResponsiveContainer,
-      LineChart,
-      Line,
-      XAxis,
-      YAxis,
-      CartesianGrid,
-      Tooltip,
-      Legend,
-      ReferenceDot,
-      ReferenceLine
-    } = Recharts;
-
-    // ==========================================
-    // 1. REFLECTED PRESSURE CORRELATIONS
-    // ==========================================
-    /**
-     * Estimates reflected pressure Pr based on scaled distance Z.
-     * Supports 'henrych' and 'kb' (Kingery-Bulmash) correlations.
-     * 
-     * @param {number} Z - Scaled distance in m/kg^(1/3)
-     * @param {string} correlation - 'henrych' or 'kb'
-     * @returns {number} Reflected overpressure in kPa
-     */
-    function calculateReflectedPressure(Z, correlation) {
-      if (!Z || Z <= 0) return 0;
-      
-      // Enforce physical lower limit for Z to prevent asymptotic division-by-zero
-      const Z_eff = Math.max(0.05, Z);
-
-      if (correlation === 'henrych') {
-        let p_so_bar = 0; // Incident overpressure in bar
-        
-        if (Z_eff < 0.15) {
-          p_so_bar = (14.072 / Z_eff) + (5.540 / Math.pow(Z_eff, 2)) - (0.357 / Math.pow(Z_eff, 3)) + (0.00625 / Math.pow(Z_eff, 4));
-        } else if (Z_eff < 1.0) {
-          p_so_bar = (6.194 / Z_eff) - (0.326 / Math.pow(Z_eff, 2)) + (2.132 / Math.pow(Z_eff, 3));
-        } else if (Z_eff <= 15.0) {
-          p_so_bar = (0.662 / Z_eff) + (1.917 / Math.pow(Z_eff, 2)) + (2.301 / Math.pow(Z_eff, 3));
-        } else {
-          p_so_bar = 0.09 / Z_eff; // Far-field decay extrapolation
-        }
-
-        const p_so_kpa = p_so_bar * 100; // 1 bar = 100 kPa
-        const p0 = 101.325; // Standard atmospheric pressure in kPa
-        
-        // Rankine-Hugoniot reflection formula for a normal shock in air (gamma = 1.4)
-        const p_r_kpa = 2 * p_so_kpa * ((7 * p0 + 4 * p_so_kpa) / (7 * p0 + p_so_kpa));
-        return p_r_kpa;
-        
-      } else {
-        // Kingery-Bulmash Reflected Pressure Curve Fit (in kPa)
-        // Polynomial fits in log-log space: Y = log10(Pr), X = log10(Z)
-        const logZ = Math.log10(Z_eff);
-        let logPr = 0;
-        
-        if (Z_eff <= 2.0) {
-          logPr = 2.684 - 2.11 * logZ + 0.231 * Math.pow(logZ, 2) - 0.05 * Math.pow(logZ, 3);
-        } else {
-          logPr = 2.684 - 1.98 * logZ + 0.165 * Math.pow(logZ, 2) - 0.01 * Math.pow(logZ, 3);
-        }
-        
-        return Math.pow(10, logPr);
-      }
-    }
-
-    // ==========================================
-    // 2. WAVE PLANARITY DEVELOPMENT MODEL
-    // ==========================================
-    /**
-     * Determines the planar wave development distance inside the shock tube.
-     * Derived from parametric study linking stand-off and tube geometry.
-     * 
-     * @param {number} standoff - Stand-off distance R (m)
-     * @param {number} diameter - Tube diameter D (m)
-     * @param {number} length - Tube length L (m)
-     * @returns {object} planarity metrics including development length, ratio, and status
-     */
-    function calculatePlanarity(standoff, diameter, length) {
-      if (!diameter || diameter <= 0) return { l_planar: 0, ratio: 0, status: 'Non-planar', color: 'red' };
-      
-      // Development length required inside the tube to achieve flat 1D planar propagation:
-      // The wave planarity study models this as: L_p = D * (3.0 + 1.2 * (R/D))
-      const l_planar = diameter * (3.0 + 1.2 * (standoff / diameter));
-      
-      // Ratio of actual tube length (propagation distance) to required planar development length
-      const ratio = length / l_planar;
-      
-      let status = "Non-planar";
-      let color = "red"; // Tailwind rose-600
-      let textClass = "text-rose-700 bg-rose-50 border-rose-200";
-      let fillHex = "#f43f5e";
-      
-      if (ratio >= 0.75) {
-        status = "Planar";
-        color = "green"; // Tailwind emerald-600
-        textClass = "text-emerald-700 bg-emerald-50 border-emerald-200";
-        fillHex = "#10b981";
-      } else if (ratio >= 0.50) {
-        status = "Transitional";
-        color = "yellow"; // Tailwind amber-600
-        textClass = "text-amber-800 bg-amber-50 border-amber-200";
-        fillHex = "#f59e0b";
-      }
-      
-      return {
-        l_planar,
-        ratio,
-        status,
-        color,
-        textClass,
-        fillHex
       };
-    }
+    </script>
+  </head>
+  <body class="bg-slate-50 text-slate-800 min-h-screen">
+    <div id="root"></div>
 
-    // ==========================================
-    // MAIN APP COMPONENT
-    // ==========================================
-    function App() {
-      // Sliders & Configuration State
-      const [c4Mass, setC4Mass] = useState(100);       // g (5 - 500)
-      const [standoff, setStandoff] = useState(1.0);    // m (0.1 - 3.0)
-      const [diameter, setDiameter] = useState(0.3);    // m (0.1 - 1.0)
-      const [length, setLength] = useState(2.0);        // m (0.5 - 5.0)
-      const [eqFactor, setEqFactor] = useState(1.37);   // C4 to TNT equivalent multiplier (1.0 - 1.5)
-      const [correlation, setCorrelation] = useState('henrych'); // 'henrych' | 'kb'
-      const [unit, setUnit] = useState('kPa');          // 'kPa' | 'MPa'
-      const [isAssumptionsOpen, setIsAssumptionsOpen] = useState(true);
+    <!-- React Component Code -->
+    <script type="text/babel">
+      const { useState, useEffect, useMemo } = React;
+      const {
+        ResponsiveContainer,
+        LineChart,
+        Line,
+        XAxis,
+        YAxis,
+        CartesianGrid,
+        Tooltip,
+        Legend,
+        ReferenceDot,
+        ReferenceLine
+      } = Recharts;
 
-      // Comparison/Reference State (Stretch Goal)
-      const [isCompareMode, setIsCompareMode] = useState(false);
-      const [pinnedConfig, setPinnedConfig] = useState(null);
+      // ==========================================
+      // 1. REFLECTED PRESSURE CORRELATIONS
+      // ==========================================
+      /**
+       * Estimates reflected pressure Pr based on scaled distance Z.
+       * Supports 'henrych' and 'kb' (Kingery-Bulmash) correlations.
+       *
+       * @param {number} Z - Scaled distance in m/kg^(1/3)
+       * @param {string} correlation - 'henrych' or 'kb'
+       * @returns {number} Reflected overpressure in kPa
+       */
+      function calculateReflectedPressure(Z, correlation) {
+        if (!Z || Z <= 0) return 0;
 
-      // Live Calculations
-      const activeCalc = useMemo(() => {
-        const tntEqKg = (c4Mass / 1000) * eqFactor;
-        const Z = standoff / Math.pow(tntEqKg, 1/3);
-        const pressureKpa = calculateReflectedPressure(Z, correlation);
-        const planarity = calculatePlanarity(standoff, diameter, length);
-        
-        return {
-          tntEqKg,
-          Z,
-          pressureKpa,
-          planarity
-        };
-      }, [c4Mass, standoff, diameter, length, eqFactor, correlation]);
+        // Enforce physical lower limit for Z to prevent asymptotic division-by-zero
+        const Z_eff = Math.max(0.05, Z);
 
-      // Generate Chart Data
-      const chartData = useMemo(() => {
-        const dataPoints = [];
-        // Z range for plot from 0.2 to 5.0
-        const zMin = 0.2;
-        const zMax = 5.0;
-        const steps = 60;
-        
-        for (let i = 0; i <= steps; i++) {
-          const Z_val = zMin + (i * (zMax - zMin) / steps);
-          const pActive = calculateReflectedPressure(Z_val, correlation);
-          
-          let pRef = null;
-          if (isCompareMode && pinnedConfig) {
-            pRef = calculateReflectedPressure(Z_val, pinnedConfig.correlation);
+        if (correlation === 'henrych') {
+          let p_so_bar = 0; // Incident overpressure in bar
+
+          if (Z_eff < 0.15) {
+            p_so_bar = (14.072 / Z_eff) + (5.540 / Math.pow(Z_eff, 2)) - (0.357 / Math.pow(Z_eff, 3)) + (0.00625 / Math.pow(Z_eff, 4));
+          } else if (Z_eff < 1.0) {
+            p_so_bar = (6.194 / Z_eff) - (0.326 / Math.pow(Z_eff, 2)) + (2.132 / Math.pow(Z_eff, 3));
+          } else if (Z_eff <= 15.0) {
+            p_so_bar = (0.662 / Z_eff) + (1.917 / Math.pow(Z_eff, 2)) + (2.301 / Math.pow(Z_eff, 3));
+          } else {
+            p_so_bar = 0.09 / Z_eff; // Far-field decay extrapolation
           }
-          
-          dataPoints.push({
-            Z: parseFloat(Z_val.toFixed(3)),
-            "Active Correlation": parseFloat(pActive.toFixed(1)),
-            "Reference Correlation": pRef !== null ? parseFloat(pRef.toFixed(1)) : undefined,
+
+          const p_so_kpa = p_so_bar * 100; // 1 bar = 100 kPa
+          const p0 = 101.325; // Standard atmospheric pressure in kPa
+
+          // Rankine-Hugoniot reflection formula for a normal shock in air (gamma = 1.4)
+          const p_r_kpa = 2 * p_so_kpa * ((7 * p0 + 4 * p_so_kpa) / (7 * p0 + p_so_kpa));
+          return p_r_kpa;
+
+        } else {
+          // Kingery-Bulmash Reflected Pressure Curve Fit (in kPa)
+          // Polynomial fits in log-log space: Y = log10(Pr), X = log10(Z)
+          const logZ = Math.log10(Z_eff);
+          let logPr = 0;
+
+          if (Z_eff <= 2.0) {
+            logPr = 2.684 - 2.11 * logZ + 0.231 * Math.pow(logZ, 2) - 0.05 * Math.pow(logZ, 3);
+          } else {
+            logPr = 2.684 - 1.98 * logZ + 0.165 * Math.pow(logZ, 2) - 0.01 * Math.pow(logZ, 3);
+          }
+
+          return Math.pow(10, logPr);
+        }
+      }
+
+      // ==========================================
+      // 2. WAVE PLANARITY DEVELOPMENT MODEL
+      // ==========================================
+      /**
+       * Determines the planar wave development distance inside the shock tube.
+       * Derived from parametric study linking stand-off and tube geometry.
+       *
+       * @param {number} standoff - Stand-off distance R (m)
+       * @param {number} diameter - Tube diameter D (m)
+       * @param {number} length - Tube length L (m)
+       * @returns {object} planarity metrics including development length, ratio, and status
+       */
+      function calculatePlanarity(standoff, diameter, length) {
+        if (!diameter || diameter <= 0) return { l_planar: 0, ratio: 0, status: 'Non-planar', color: 'red' };
+
+        // Development length required inside the tube to achieve flat 1D planar propagation:
+        // The wave planarity study models this as: L_p = D * (3.0 + 1.2 * (R/D))
+        const l_planar = diameter * (3.0 + 1.2 * (standoff / diameter));
+
+        // Ratio of actual tube length (propagation distance) to required planar development length
+        const ratio = length / l_planar;
+
+        let status = "Non-planar";
+        let color = "red"; // Tailwind rose-600
+        let textClass = "text-rose-700 bg-rose-50 border-rose-200";
+        let fillHex = "#f43f5e";
+
+        if (ratio >= 0.75) {
+          status = "Planar";
+          color = "green"; // Tailwind emerald-600
+          textClass = "text-emerald-700 bg-emerald-50 border-emerald-200";
+          fillHex = "#10b981";
+        } else if (ratio >= 0.50) {
+          status = "Transitional";
+          color = "yellow"; // Tailwind amber-600
+          textClass = "text-amber-800 bg-amber-50 border-amber-200";
+          fillHex = "#f59e0b";
+        }
+
+        return {
+          l_planar,
+          ratio,
+          status,
+          color,
+          textClass,
+          fillHex
+        };
+      }
+
+      // ==========================================
+      // MAIN APP COMPONENT
+      // ==========================================
+      function App() {
+        // Sliders & Configuration State
+        const [c4Mass, setC4Mass] = useState(100);       // g (5 - 500)
+        const [standoff, setStandoff] = useState(1.0);    // m (0.1 - 3.0)
+        const [diameter, setDiameter] = useState(0.3);    // m (0.1 - 1.0)
+        const [length, setLength] = useState(2.0);        // m (0.5 - 5.0)
+        const [eqFactor, setEqFactor] = useState(1.37);   // C4 to TNT equivalent multiplier (1.0 - 1.5)
+        const [correlation, setCorrelation] = useState('henrych'); // 'henrych' | 'kb'
+        const [unit, setUnit] = useState('kPa');          // 'kPa' | 'MPa'
+        const [isAssumptionsOpen, setIsAssumptionsOpen] = useState(true);
+
+        // Comparison/Reference State (Stretch Goal)
+        const [isCompareMode, setIsCompareMode] = useState(false);
+        const [pinnedConfig, setPinnedConfig] = useState(null);
+
+        // Live Calculations
+        const activeCalc = useMemo(() => {
+          const tntEqKg = (c4Mass / 1000) * eqFactor;
+          const Z = standoff / Math.pow(tntEqKg, 1/3);
+          const pressureKpa = calculateReflectedPressure(Z, correlation);
+          const planarity = calculatePlanarity(standoff, diameter, length);
+
+          return {
+            tntEqKg,
+            Z,
+            pressureKpa,
+            planarity
+          };
+        }, [c4Mass, standoff, diameter, length, eqFactor, correlation]);
+
+        // Generate Chart Data
+        const chartData = useMemo(() => {
+          const dataPoints = [];
+          // Z range for plot from 0.2 to 5.0
+          const zMin = 0.2;
+          const zMax = 5.0;
+          const steps = 60;
+
+          for (let i = 0; i <= steps; i++) {
+            const Z_val = zMin + (i * (zMax - zMin) / steps);
+            const pActive = calculateReflectedPressure(Z_val, correlation);
+
+            let pRef = null;
+            if (isCompareMode && pinnedConfig) {
+              pRef = calculateReflectedPressure(Z_val, pinnedConfig.correlation);
+            }
+
+            dataPoints.push({
+              Z: parseFloat(Z_val.toFixed(3)),
+              "Active Correlation": parseFloat(pActive.toFixed(1)),
+              "Reference Correlation": pRef !== null ? parseFloat(pRef.toFixed(1)) : undefined,
+            });
+          }
+          return dataPoints;
+        }, [correlation, isCompareMode, pinnedConfig]);
+
+        // Pin Current Configuration as Reference
+        const pinReference = () => {
+          setPinnedConfig({
+            c4Mass,
+            standoff,
+            diameter,
+            length,
+            eqFactor,
+            correlation,
+            Z: activeCalc.Z,
+            pressureKpa: activeCalc.pressureKpa,
+            planarity: activeCalc.planarity
           });
-        }
-        return dataPoints;
-      }, [correlation, isCompareMode, pinnedConfig]);
+          setIsCompareMode(true);
+        };
 
-      // Pin Current Configuration as Reference
-      const pinReference = () => {
-        setPinnedConfig({
-          c4Mass,
-          standoff,
-          diameter,
-          length,
-          eqFactor,
-          correlation,
-          Z: activeCalc.Z,
-          pressureKpa: activeCalc.pressureKpa,
-          planarity: activeCalc.planarity
-        });
-        setIsCompareMode(true);
-      };
+        // Clear Reference
+        const clearReference = () => {
+          setPinnedConfig(null);
+          setIsCompareMode(false);
+        };
 
-      // Clear Reference
-      const clearReference = () => {
-        setPinnedConfig(null);
-        setIsCompareMode(false);
-      };
+        // Export CSV (Stretch Goal)
+        const exportCSV = () => {
+          let csvContent = "data:text/csv;charset=utf-8,";
+          csvContent += "EDST Blast Wave Parameter Calculator - Exported Results\r\n";
+          csvContent += `Generated on,${new Date().toISOString()}\r\n\r\n`;
 
-      // Export CSV (Stretch Goal)
-      const exportCSV = () => {
-        let csvContent = "data:text/csv;charset=utf-8,";
-        csvContent += "EDST Blast Wave Parameter Calculator - Exported Results\r\n";
-        csvContent += `Generated on,${new Date().toISOString()}\r\n\r\n`;
-        
-        csvContent += "Parameter,Active Configuration,Reference Configuration,Unit\r\n";
-        csvContent += `Explosive Mass (C4),${c4Mass},${pinnedConfig ? pinnedConfig.c4Mass : 'N/A'},grams\r\n`;
-        csvContent += `TNT Equivalence Factor,${eqFactor},${pinnedConfig ? pinnedConfig.eqFactor : 'N/A'},-\r\n`;
-        csvContent += `TNT Eq. Mass,${activeCalc.tntEqKg.toFixed(4)},${pinnedConfig ? pinnedConfig.tntEqKg : 'N/A'},kg\r\n`;
-        csvContent += `Stand-off Distance (R),${standoff.toFixed(2)},${pinnedConfig ? pinnedConfig.standoff : 'N/A'},meters\r\n`;
-        csvContent += `Tube Diameter (D),${diameter.toFixed(2)},${pinnedConfig ? pinnedConfig.diameter : 'N/A'},meters\r\n`;
-        csvContent += `Tube Length (L),${length.toFixed(1)},${pinnedConfig ? pinnedConfig.length : 'N/A'},meters\r\n`;
-        csvContent += `Correlation Selected,${correlation.toUpperCase()},${pinnedConfig ? pinnedConfig.correlation.toUpperCase() : 'N/A'},-\r\n`;
-        csvContent += `Scaled Distance (Z),${activeCalc.Z.toFixed(3)},${pinnedConfig ? pinnedConfig.Z.toFixed(3) : 'N/A'},m/kg^(1/3)\r\n`;
-        
-        const prActive = unit === 'kPa' ? activeCalc.pressureKpa : activeCalc.pressureKpa / 1000;
-        const prRef = pinnedConfig ? (unit === 'kPa' ? pinnedConfig.pressureKpa : pinnedConfig.pressureKpa / 1000) : 'N/A';
-        csvContent += `Reflected Overpressure,${prActive.toFixed(2)},${pinnedConfig ? prRef.toFixed(2) : 'N/A'},${unit}\r\n`;
-        
-        csvContent += `Required Planar Length,${activeCalc.planarity.l_planar.toFixed(2)},${pinnedConfig ? pinnedConfig.planarity.l_planar.toFixed(2) : 'N/A'},meters\r\n`;
-        csvContent += `Planarity Development Ratio,${(activeCalc.planarity.ratio * 100).toFixed(1)}%,${pinnedConfig ? (pinnedConfig.planarity.ratio * 100).toFixed(1) + '%' : 'N/A'},%\r\n`;
-        csvContent += `Planarity Status,${activeCalc.planarity.status},${pinnedConfig ? pinnedConfig.planarity.status : 'N/A'},-\r\n`;
+          csvContent += "Parameter,Active Configuration,Reference Configuration,Unit\r\n";
+          csvContent += `Explosive Mass (C4),${c4Mass},${pinnedConfig ? pinnedConfig.c4Mass : 'N/A'},grams\r\n`;
+          csvContent += `TNT Equivalence Factor,${eqFactor},${pinnedConfig ? pinnedConfig.eqFactor : 'N/A'},-\r\n`;
+          csvContent += `TNT Eq. Mass,${activeCalc.tntEqKg.toFixed(4)},${pinnedConfig ? pinnedConfig.tntEqKg : 'N/A'},kg\r\n`;
+          csvContent += `Stand-off Distance (R),${standoff.toFixed(2)},${pinnedConfig ? pinnedConfig.standoff : 'N/A'},meters\r\n`;
+          csvContent += `Tube Diameter (D),${diameter.toFixed(2)},${pinnedConfig ? pinnedConfig.diameter : 'N/A'},meters\r\n`;
+          csvContent += `Tube Length (L),${length.toFixed(1)},${pinnedConfig ? pinnedConfig.length : 'N/A'},meters\r\n`;
+          csvContent += `Correlation Selected,${correlation.toUpperCase()},${pinnedConfig ? pinnedConfig.correlation.toUpperCase() : 'N/A'},-\r\n`;
+          csvContent += `Scaled Distance (Z),${activeCalc.Z.toFixed(3)},${pinnedConfig ? pinnedConfig.Z.toFixed(3) : 'N/A'},m/kg^(1/3)\r\n`;
 
-        const encodedUri = encodeURI(csvContent);
-        const link = document.createElement("a");
-        link.setAttribute("href", encodedUri);
-        link.setAttribute("download", `EDST_Blast_Params_Export_${new Date().getTime()}.csv`);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-      };
+          const prActive = unit === 'kPa' ? activeCalc.pressureKpa : activeCalc.pressureKpa / 1000;
+          const prRef = pinnedConfig ? (unit === 'kPa' ? pinnedConfig.pressureKpa : pinnedConfig.pressureKpa / 1000) : 'N/A';
+          csvContent += `Reflected Overpressure,${prActive.toFixed(2)},${pinnedConfig ? prRef.toFixed(2) : 'N/A'},${unit}\r\n`;
 
-      // Display pressure conversion helper
-      const formatPressure = (kpa) => {
-        if (unit === 'MPa') {
-          return `${(kpa / 1000).toFixed(3)} MPa`;
-        }
-        return `${Math.round(kpa).toLocaleString()} kPa`;
-      };
+          csvContent += `Required Planar Length,${activeCalc.planarity.l_planar.toFixed(2)},${pinnedConfig ? pinnedConfig.planarity.l_planar.toFixed(2) : 'N/A'},meters\r\n`;
+          csvContent += `Planarity Development Ratio,${(activeCalc.planarity.ratio * 100).toFixed(1)}%,${pinnedConfig ? (pinnedConfig.planarity.ratio * 100).toFixed(1) + '%' : 'N/A'},%\r\n`;
+          csvContent += `Planarity Status,${activeCalc.planarity.status},${pinnedConfig ? pinnedConfig.planarity.status : 'N/A'},-\r\n`;
 
-      return (
-        <div class="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
-          
-          {/* Header Banner */}
-          <header class="border-b border-slate-200 pb-5 mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div>
-              <div class="flex items-center gap-3">
-                <span class="bg-indigo-600 text-white text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded">
-                  Lab Portfolio Tool
-                </span>
-                <span class="text-slate-400 text-sm font-mono">v1.2.0</span>
-              </div>
-              <h1 class="text-3xl font-bold text-slate-900 mt-2 tracking-tight">
-                EDST Blast Wave Parameter Calculator
-              </h1>
-              <p class="text-sm text-slate-500 mt-1">
-                Estimating reflected overpressure and wave planarity status for Explosive-Driven Shock Tubes
-              </p>
-            </div>
-            
-            {/* Unit and Export Actions */}
-            <div class="flex items-center gap-3 self-stretch md:self-auto justify-end">
-              <div class="flex rounded-md shadow-sm">
-                <button
-                  onClick={() => setUnit('kPa')}
-                  class={`px-3 py-1.5 text-xs font-mono font-medium rounded-l-md border ${
-                    unit === 'kPa'
-                      ? 'bg-slate-800 text-white border-slate-800'
-                      : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'
-                  }`}
-                >
-                  kPa
-                </button>
-                <button
-                  onClick={() => setUnit('MPa')}
-                  class={`px-3 py-1.5 text-xs font-mono font-medium rounded-r-md border-t border-b border-r ${
-                    unit === 'MPa'
-                      ? 'bg-slate-800 text-white border-slate-800'
-                      : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'
-                  }`}
-                >
-                  MPa
-                </button>
-              </div>
-              
-              <button
-                onClick={exportCSV}
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 shadow-sm transition-colors"
-                title="Export current metrics as CSV"
-              >
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                </svg>
-                Export CSV
-              </button>
-            </div>
-          </header>
+          const encodedUri = encodeURI(csvContent);
+          const link = document.createElement("a");
+          link.setAttribute("href", encodedUri);
+          link.setAttribute("download", `EDST_Blast_Params_Export_${new Date().getTime()}.csv`);
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        };
 
-          {/* Grid Layout: Controls (Left) and Results Dashboard (Right) */}
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            
-            {/* LEFT COLUMN: PARAMETRIC SLIDERS */}
-            <section class="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-6">
-              <div class="border-b border-slate-100 pb-3 flex justify-between items-center">
-                <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">
-                  Test Setup Parameters
-                </h2>
-                <span class="text-slate-400">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  </svg>
-                </span>
-              </div>
+        // Display pressure conversion helper
+        const formatPressure = (kpa) => {
+          if (unit === 'MPa') {
+            return `${(kpa / 1000).toFixed(3)} MPa`;
+          }
+          return `${Math.round(kpa).toLocaleString()} kPa`;
+        };
 
-              {/* Slider 1: C4 Mass */}
-              <div class="space-y-2">
-                <div class="flex justify-between items-center">
-                  <label class="text-xs font-semibold text-slate-700 uppercase tracking-tight flex items-center gap-1">
-                    Explosive Mass (C4)
-                    <span class="text-slate-400 font-normal normal-case">(W_c4)</span>
-                  </label>
-                  <span class="text-sm font-mono font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded">
-                    {c4Mass} g
+        return (
+          <div class="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+
+            {/* Header Banner */}
+            <header class="border-b border-slate-200 pb-5 mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+              <div>
+                <div class="flex items-center gap-3">
+                  <span class="bg-indigo-600 text-white text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded">
+                    Lab Portfolio Tool
                   </span>
+                  <span class="text-slate-400 text-sm font-mono">v1.2.0</span>
                 </div>
-                <input
-                  type="range"
-                  min="5"
-                  max="500"
-                  step="1"
-                  value={c4Mass}
-                  onChange={(e) => setC4Mass(parseInt(e.target.value))}
-                  class="w-full"
-                />
-                <div class="flex justify-between text-[10px] text-slate-400 font-mono">
-                  <span>5 g</span>
-                  <span>500 g</span>
-                </div>
-              </div>
-
-              {/* Slider 2: Standoff Distance */}
-              <div class="space-y-2">
-                <div class="flex justify-between items-center">
-                  <label class="text-xs font-semibold text-slate-700 uppercase tracking-tight flex items-center gap-1">
-                    Stand-off Distance
-                    <span class="text-slate-400 font-normal normal-case">(R)</span>
-                  </label>
-                  <span class="text-sm font-mono font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded">
-                    {standoff.toFixed(2)} m
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min="0.1"
-                  max="3.0"
-                  step="0.05"
-                  value={standoff}
-                  onChange={(e) => setStandoff(parseFloat(e.target.value))}
-                  class="w-full"
-                />
-                <div class="flex justify-between text-[10px] text-slate-400 font-mono">
-                  <span>0.10 m</span>
-                  <span>3.00 m</span>
-                </div>
-              </div>
-
-              {/* Slider 3: Tube Diameter */}
-              <div class="space-y-2">
-                <div class="flex justify-between items-center">
-                  <label class="text-xs font-semibold text-slate-700 uppercase tracking-tight flex items-center gap-1">
-                    Tube Diameter
-                    <span class="text-slate-400 font-normal normal-case">(D)</span>
-                  </label>
-                  <span class="text-sm font-mono font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded">
-                    {diameter.toFixed(2)} m
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min="0.1"
-                  max="1.0"
-                  step="0.01"
-                  value={diameter}
-                  onChange={(e) => setDiameter(parseFloat(e.target.value))}
-                  class="w-full"
-                />
-                <div class="flex justify-between text-[10px] text-slate-400 font-mono">
-                  <span>0.10 m</span>
-                  <span>1.00 m</span>
-                </div>
-              </div>
-
-              {/* Slider 4: Tube Length */}
-              <div class="space-y-2">
-                <div class="flex justify-between items-center">
-                  <label class="text-xs font-semibold text-slate-700 uppercase tracking-tight flex items-center gap-1">
-                    Tube Length
-                    <span class="text-slate-400 font-normal normal-case">(L)</span>
-                  </label>
-                  <span class="text-sm font-mono font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded">
-                    {length.toFixed(1)} m
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min="0.5"
-                  max="5.0"
-                  step="0.1"
-                  value={length}
-                  onChange={(e) => setLength(parseFloat(e.target.value))}
-                  class="w-full"
-                />
-                <div class="flex justify-between text-[10px] text-slate-400 font-mono">
-                  <span>0.5 m</span>
-                  <span>5.0 m</span>
-                </div>
-              </div>
-
-              {/* Empirical Correlation Selection */}
-              <div class="border-t border-slate-100 pt-4 space-y-3">
-                <label class="text-xs font-bold text-slate-700 uppercase tracking-wider block">
-                  Empirical Correlation
-                </label>
-                <div class="grid grid-cols-2 gap-2">
-                  <button
-                    onClick={() => setCorrelation('henrych')}
-                    class={`px-3 py-2 text-xs font-medium border rounded-md transition-all ${
-                      correlation === 'henrych'
-                        ? 'bg-slate-800 text-white border-slate-800 shadow-sm'
-                        : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-                    }`}
-                  >
-                    Henrych (1979)
-                  </button>
-                  <button
-                    onClick={() => setCorrelation('kb')}
-                    class={`px-3 py-2 text-xs font-medium border rounded-md transition-all ${
-                      correlation === 'kb'
-                        ? 'bg-slate-800 text-white border-slate-800 shadow-sm'
-                        : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-                    }`}
-                  >
-                    Kingery-Bulmash
-                  </button>
-                </div>
-              </div>
-
-              {/* Advanced Parameter: TNT Equivalence Factor */}
-              <div class="bg-slate-50 rounded-lg p-3.5 border border-slate-150 space-y-2">
-                <div class="flex justify-between items-center">
-                  <span class="text-xs font-semibold text-slate-600">
-                    C4-to-TNT Equivalence
-                  </span>
-                  <span class="text-xs font-mono font-bold text-slate-700">
-                    {eqFactor.toFixed(2)}x
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min="1.0"
-                  max="1.5"
-                  step="0.01"
-                  value={eqFactor}
-                  onChange={(e) => setEqFactor(parseFloat(e.target.value))}
-                  class="w-full"
-                />
-                <p class="text-[10px] text-slate-400 leading-tight">
-                  Adjusts the explosive mass yield multiplier. 1.37 is the industry benchmark for standard military-grade C4.
+                <h1 class="text-3xl font-bold text-slate-900 mt-2 tracking-tight">
+                  EDST Blast Wave Parameter Calculator
+                </h1>
+                <p class="text-sm text-slate-500 mt-1">
+                  Estimating reflected overpressure and wave planarity status for Explosive-Driven Shock Tubes
                 </p>
               </div>
 
-              {/* Reference Pin Action */}
-              <div class="border-t border-slate-100 pt-4 flex gap-2">
-                {!isCompareMode ? (
+              {/* Unit and Export Actions */}
+              <div class="flex items-center gap-3 self-stretch md:self-auto justify-end">
+                <div class="flex rounded-md shadow-sm">
                   <button
-                    onClick={pinReference}
-                    class="w-full inline-flex justify-center items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-md shadow-sm transition-colors"
+                    onClick={() => setUnit('kPa')}
+                    class={`px-3 py-1.5 text-xs font-mono font-medium rounded-l-md border ${
+                      unit === 'kPa'
+                        ? 'bg-slate-800 text-white border-slate-800'
+                        : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'
+                    }`}
                   >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-                    </svg>
-                    Pin as Baseline Ref
+                    kPa
                   </button>
-                ) : (
-                  <div class="flex w-full gap-2">
-                    <button
-                      onClick={pinReference}
-                      class="flex-1 inline-flex justify-center items-center gap-1 px-2.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors"
-                      title="Pin current settings as the new baseline"
-                    >
-                      Update Baseline
-                    </button>
-                    <button
-                      onClick={clearReference}
-                      class="inline-flex justify-center items-center p-2 text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-md transition-colors"
-                      title="Clear baseline configuration"
-                    >
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                      </svg>
-                    </button>
-                  </div>
-                )}
+                  <button
+                    onClick={() => setUnit('MPa')}
+                    class={`px-3 py-1.5 text-xs font-mono font-medium rounded-r-md border-t border-b border-r ${
+                      unit === 'MPa'
+                        ? 'bg-slate-800 text-white border-slate-800'
+                        : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'
+                    }`}
+                  >
+                    MPa
+                  </button>
+                </div>
+
+                <button
+                  onClick={exportCSV}
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 shadow-sm transition-colors"
+                  title="Export current metrics as CSV"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  </svg>
+                  Export CSV
+                </button>
               </div>
+            </header>
 
-            </section>
+            {/* Grid Layout: Controls (Left) and Results Dashboard (Right) */}
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-            {/* RIGHT COLUMN: INTERACTIVE CALCULATIONS & SCHEMATIC */}
-            <main class="lg:col-span-8 space-y-8">
-              
-              {/* Core Output Dashboard */}
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                
-                {/* KPI 1: Reflected Pressure */}
-                <div class="bg-slate-900 text-white rounded-xl p-5 shadow-md flex flex-col justify-between border-t-4 border-indigo-500 relative overflow-hidden">
-                  <div class="absolute right-0 top-0 translate-x-3 -translate-y-3 opacity-10">
-                    <svg class="w-24 h-24 text-white" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M13 2.05v3.03c3.39.49 6 3.39 6 6.92 0 .9-.18 1.75-.48 2.54l2.6 1.5c.55-1.24.88-2.61.88-4.04 0-5.5-4.1-10.03-9.5-10.95zM11 2.05C5.6 2.97 1.5 7.5 1.5 13c0 1.43.33 2.8.88 4.04l2.6-1.5c-.3-.79-.48-1.64-.48-2.54 0-3.53 2.61-6.43 6-6.92V2.05zm10.74 16.7l-2.6-1.5c-.65.86-1.51 1.52-2.5 1.93l1.15 2.79c1.66-.69 3.1-1.74 4.15-3.04l-.2-.18zm-15.48 0l-.2.18c1.05 1.3 2.49 2.35 4.15 3.04l1.15-2.79c-.99-.41-1.85-1.07-2.5-1.93l-2.6 1.5z" />
+              {/* LEFT COLUMN: PARAMETRIC SLIDERS */}
+              <section class="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-6">
+                <div class="border-b border-slate-100 pb-3 flex justify-between items-center">
+                  <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">
+                    Test Setup Parameters
+                  </h2>
+                  <span class="text-slate-400">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>
-                  </div>
-                  <div>
-                    <p class="text-[10px] font-bold text-indigo-300 uppercase tracking-widest">
-                      Reflected Pressure (P_r)
-                    </p>
-                    <p class="text-2xl font-mono font-bold tracking-tight mt-1">
-                      {formatPressure(activeCalc.pressureKpa)}
-                    </p>
-                  </div>
-                  <div class="mt-4 pt-3 border-t border-slate-800 flex justify-between items-center text-xs text-slate-400">
-                    <span>Method: {correlation === 'henrych' ? 'Henrych' : 'KB'}</span>
-                    {isCompareMode && pinnedConfig && (
-                      <span class="text-[10px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded font-mono">
-                        Ref: {formatPressure(pinnedConfig.pressureKpa)}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {/* KPI 2: Scaled Distance Z */}
-                <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex flex-col justify-between">
-                  <div>
-                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                      Scaled Distance (Z)
-                    </p>
-                    <p class="text-2xl font-mono font-bold text-slate-900 tracking-tight mt-1">
-                      {activeCalc.Z.toFixed(3)}
-                      <span class="text-xs font-normal text-slate-400 ml-1.5">m/kg⅓</span>
-                    </p>
-                  </div>
-                  <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center text-xs text-slate-500">
-                    <span>TNT equivalent: {(activeCalc.tntEqKg * 1000).toFixed(1)} g</span>
-                    {isCompareMode && pinnedConfig && (
-                      <span class="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-mono">
-                        Ref: {pinnedConfig.Z.toFixed(2)}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {/* KPI 3: Wave Planarity */}
-                <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex flex-col justify-between">
-                  <div>
-                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                      Wave Planarity (at exit)
-                    </p>
-                    <div class="flex items-center gap-2 mt-2">
-                      <span class={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border ${activeCalc.planarity.textClass}`}>
-                        <span class={`w-1.5 h-1.5 rounded-full mr-1.5 bg-${activeCalc.planarity.color}-500`} style={{ backgroundColor: activeCalc.planarity.fillHex }}></span>
-                        {activeCalc.planarity.status}
-                      </span>
-                    </div>
-                  </div>
-                  <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center text-xs text-slate-500">
-                    <span>Develop Ratio: {(activeCalc.planarity.ratio * 100).toFixed(1)}%</span>
-                    {isCompareMode && pinnedConfig && (
-                      <span class="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-mono">
-                        Ref: {pinnedConfig.planarity.status}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-              </div>
-
-              {/* LIVE SCHEMATIC VIEW */}
-              <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
-                <div class="flex justify-between items-center mb-4">
-                  <div>
-                    <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">
-                      EDST Geometrical Schematic
-                    </h3>
-                    <p class="text-xs text-slate-500">
-                      Live structural dimensions mapping planar wave development inside the tube
-                    </p>
-                  </div>
-                  <span class="text-[10px] font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">
-                    Scale: Auto-fit
                   </span>
                 </div>
 
-                {/* SVG Drawing Block */}
-                <div class="w-full bg-slate-50 border border-slate-200 rounded-lg overflow-hidden p-4">
-                  <svg
-                    viewBox="0 0 800 280"
-                    class="w-full h-auto drop-shadow-sm select-none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    {/* Definitions for Gradients and Markers */}
-                    <defs>
-                      {/* Non-planar Wave Gradient */}
-                      <linearGradient id="redWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stop-color="#fee2e2" stop-opacity="0.8" />
-                        <stop offset="100%" stop-color="#fee2e2" stop-opacity="0.2" />
-                      </linearGradient>
-                      {/* Transitional Wave Gradient */}
-                      <linearGradient id="yellowWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.8" />
-                        <stop offset="100%" stop-color="#fef3c7" stop-opacity="0.2" />
-                      </linearGradient>
-                      {/* Planar Wave Gradient */}
-                      <linearGradient id="greenWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stop-color="#d1fae5" stop-opacity="0.8" />
-                        <stop offset="100%" stop-color="#d1fae5" stop-opacity="0.5" />
-                      </linearGradient>
-                      
-                      {/* Secondary/Reference Gradients */}
-                      <linearGradient id="refGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stop-color="#cbd5e1" stop-opacity="0.4" />
-                        <stop offset="100%" stop-color="#cbd5e1" stop-opacity="0.1" />
-                      </linearGradient>
+                {/* Slider 1: C4 Mass */}
+                <div class="space-y-2">
+                  <div class="flex justify-between items-center">
+                    <label class="text-xs font-semibold text-slate-700 uppercase tracking-tight flex items-center gap-1">
+                      Explosive Mass (C4)
+                      <span class="text-slate-400 font-normal normal-case">(W_c4)</span>
+                    </label>
+                    <span class="text-sm font-mono font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded">
+                      {c4Mass} g
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min="5"
+                    max="500"
+                    step="1"
+                    value={c4Mass}
+                    onChange={(e) => setC4Mass(parseInt(e.target.value))}
+                    class="w-full"
+                  />
+                  <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+                    <span>5 g</span>
+                    <span>500 g</span>
+                  </div>
+                </div>
 
-                      {/* Dimension Arrowhead */}
-                      <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
-                      </marker>
-                    </defs>
+                {/* Slider 2: Standoff Distance */}
+                <div class="space-y-2">
+                  <div class="flex justify-between items-center">
+                    <label class="text-xs font-semibold text-slate-700 uppercase tracking-tight flex items-center gap-1">
+                      Stand-off Distance
+                      <span class="text-slate-400 font-normal normal-case">(R)</span>
+                    </label>
+                    <span class="text-sm font-mono font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded">
+                      {standoff.toFixed(2)} m
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0.1"
+                    max="3.0"
+                    step="0.05"
+                    value={standoff}
+                    onChange={(e) => setStandoff(parseFloat(e.target.value))}
+                    class="w-full"
+                  />
+                  <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+                    <span>0.10 m</span>
+                    <span>3.00 m</span>
+                  </div>
+                </div>
 
-                    {/* RENDER DYNAMIC SCHEMATICS (Active vs Pinned Reference) */}
-                    {(() => {
-                      const renderTube = (yOffset, dVal, sVal, lVal, isRef, planData) => {
-                        const totalXAvailable = 700;
-                        const totalPhysLength = sVal + lVal;
-                        const pixPerM = totalXAvailable / totalPhysLength;
-                        
-                        const startX = 60;
-                        const chargeX = startX;
-                        const tubeX = startX + sVal * pixPerM;
-                        const tubeW = lVal * pixPerM;
-                        
-                        // Map diameter to display height: min physical 0.1m, max 1.0m.
-                        // Map to a reasonable height (20px to 90px)
-                        const dHeight = 25 + (dVal - 0.1) * (65 / 0.9);
-                        const tubeY = yOffset - dHeight / 2;
+                {/* Slider 3: Tube Diameter */}
+                <div class="space-y-2">
+                  <div class="flex justify-between items-center">
+                    <label class="text-xs font-semibold text-slate-700 uppercase tracking-tight flex items-center gap-1">
+                      Tube Diameter
+                      <span class="text-slate-400 font-normal normal-case">(D)</span>
+                    </label>
+                    <span class="text-sm font-mono font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded">
+                      {diameter.toFixed(2)} m
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0.1"
+                    max="1.0"
+                    step="0.01"
+                    value={diameter}
+                    onChange={(e) => setDiameter(parseFloat(e.target.value))}
+                    class="w-full"
+                  />
+                  <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+                    <span>0.10 m</span>
+                    <span>1.00 m</span>
+                  </div>
+                </div>
 
-                        // Wave Planarity Regions calculation
-                        const devLength = planData.l_planar;
-                        const nonPlanarBoundary = Math.min(lVal, 0.50 * devLength);
-                        const transBoundary = Math.min(lVal, 0.75 * devLength);
+                {/* Slider 4: Tube Length */}
+                <div class="space-y-2">
+                  <div class="flex justify-between items-center">
+                    <label class="text-xs font-semibold text-slate-700 uppercase tracking-tight flex items-center gap-1">
+                      Tube Length
+                      <span class="text-slate-400 font-normal normal-case">(L)</span>
+                    </label>
+                    <span class="text-sm font-mono font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded">
+                      {length.toFixed(1)} m
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0.5"
+                    max="5.0"
+                    step="0.1"
+                    value={length}
+                    onChange={(e) => setLength(parseFloat(e.target.value))}
+                    class="w-full"
+                  />
+                  <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+                    <span>0.5 m</span>
+                    <span>5.0 m</span>
+                  </div>
+                </div>
 
-                        const nonPlanarW = nonPlanarBoundary * pixPerM;
-                        const transW = (transBoundary - nonPlanarBoundary) * pixPerM;
-                        const planarW = Math.max(0, lVal - transBoundary) * pixPerM;
+                {/* Empirical Correlation Selection */}
+                <div class="border-t border-slate-100 pt-4 space-y-3">
+                  <label class="text-xs font-bold text-slate-700 uppercase tracking-wider block">
+                    Empirical Correlation
+                  </label>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button
+                      onClick={() => setCorrelation('henrych')}
+                      class={`px-3 py-2 text-xs font-medium border rounded-md transition-all ${
+                        correlation === 'henrych'
+                          ? 'bg-slate-800 text-white border-slate-800 shadow-sm'
+                          : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                      }`}
+                    >
+                      Henrych (1979)
+                    </button>
+                    <button
+                      onClick={() => setCorrelation('kb')}
+                      class={`px-3 py-2 text-xs font-medium border rounded-md transition-all ${
+                        correlation === 'kb'
+                          ? 'bg-slate-800 text-white border-slate-800 shadow-sm'
+                          : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                      }`}
+                    >
+                      Kingery-Bulmash
+                    </button>
+                  </div>
+                </div>
 
-                        return (
-                          <g class="transition-all duration-300">
-                            {/* Standoff Dimension Line */}
-                            <line
-                              x1={chargeX}
-                              y1={yOffset}
-                              x2={tubeX}
-                              y2={yOffset}
-                              stroke="#94a3b8"
-                              stroke-width="1"
-                              stroke-dasharray={isRef ? "4,4" : "none"}
-                            />
-                            
-                            {/* Dimension Label (R) */}
-                            <text
-                              x={chargeX + (sVal * pixPerM) / 2}
-                              y={yOffset - 10}
-                              fill="#475569"
-                              font-size="10"
-                              font-family="monospace"
-                              text-anchor="middle"
-                            >
-                              R = {sVal.toFixed(2)}m
-                            </text>
+                {/* Advanced Parameter: TNT Equivalence Factor */}
+                <div class="bg-slate-50 rounded-lg p-3.5 border border-slate-150 space-y-2">
+                  <div class="flex justify-between items-center">
+                    <span class="text-xs font-semibold text-slate-600">
+                      C4-to-TNT Equivalence
+                    </span>
+                    <span class="text-xs font-mono font-bold text-slate-700">
+                      {eqFactor.toFixed(2)}x
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min="1.0"
+                    max="1.5"
+                    step="0.01"
+                    value={eqFactor}
+                    onChange={(e) => setEqFactor(parseFloat(e.target.value))}
+                    class="w-full"
+                  />
+                  <p class="text-[10px] text-slate-400 leading-tight">
+                    Adjusts the explosive mass yield multiplier. 1.37 is the industry benchmark for standard military-grade C4.
+                  </p>
+                </div>
 
-                            {/* Tube Body Outer Rectangle */}
-                            <rect
-                              x={tubeX}
-                              y={tubeY}
-                              width={tubeW}
-                              height={dHeight}
-                              fill="none"
-                              stroke={isRef ? "#cbd5e1" : "#475569"}
-                              stroke-width={isRef ? "1.5" : "2"}
-                              stroke-dasharray={isRef ? "5,5" : "none"}
-                            />
+                {/* Reference Pin Action */}
+                <div class="border-t border-slate-100 pt-4 flex gap-2">
+                  {!isCompareMode ? (
+                    <button
+                      onClick={pinReference}
+                      class="w-full inline-flex justify-center items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-md shadow-sm transition-colors"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                      </svg>
+                      Pin as Baseline Ref
+                    </button>
+                  ) : (
+                    <div class="flex w-full gap-2">
+                      <button
+                        onClick={pinReference}
+                        class="flex-1 inline-flex justify-center items-center gap-1 px-2.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors"
+                        title="Pin current settings as the new baseline"
+                      >
+                        Update Baseline
+                      </button>
+                      <button
+                        onClick={clearReference}
+                        class="inline-flex justify-center items-center p-2 text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-md transition-colors"
+                        title="Clear baseline configuration"
+                      >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                      </button>
+                    </div>
+                  )}
+                </div>
 
-                            {/* Planarity Fill Waves (Only if Active, or simple grey fill for Reference) */}
-                            {isRef ? (
+              </section>
+
+              {/* RIGHT COLUMN: INTERACTIVE CALCULATIONS & SCHEMATIC */}
+              <main class="lg:col-span-8 space-y-8">
+
+                {/* Core Output Dashboard */}
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+                  {/* KPI 1: Reflected Pressure */}
+                  <div class="bg-slate-900 text-white rounded-xl p-5 shadow-md flex flex-col justify-between border-t-4 border-indigo-500 relative overflow-hidden">
+                    <div class="absolute right-0 top-0 translate-x-3 -translate-y-3 opacity-10">
+                      <svg class="w-24 h-24 text-white" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M13 2.05v3.03c3.39.49 6 3.39 6 6.92 0 .9-.18 1.75-.48 2.54l2.6 1.5c.55-1.24.88-2.61.88-4.04 0-5.5-4.1-10.03-9.5-10.95zM11 2.05C5.6 2.97 1.5 7.5 1.5 13c0 1.43.33 2.8.88 4.04l2.6-1.5c-.3-.79-.48-1.64-.48-2.54 0-3.53 2.61-6.43 6-6.92V2.05zm10.74 16.7l-2.6-1.5c-.65.86-1.51 1.52-2.5 1.93l1.15 2.79c1.66-.69 3.1-1.74 4.15-3.04l-.2-.18zm-15.48 0l-.2.18c1.05 1.3 2.49 2.35 4.15 3.04l1.15-2.79c-.99-.41-1.85-1.07-2.5-1.93l-2.6 1.5z" />
+                      </svg>
+                    </div>
+                    <div>
+                      <p class="text-[10px] font-bold text-indigo-300 uppercase tracking-widest">
+                        Reflected Pressure (P_r)
+                      </p>
+                      <p class="text-2xl font-mono font-bold tracking-tight mt-1">
+                        {formatPressure(activeCalc.pressureKpa)}
+                      </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-800 flex justify-between items-center text-xs text-slate-400">
+                      <span>Method: {correlation === 'henrych' ? 'Henrych' : 'KB'}</span>
+                      {isCompareMode && pinnedConfig && (
+                        <span class="text-[10px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded font-mono">
+                          Ref: {formatPressure(pinnedConfig.pressureKpa)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* KPI 2: Scaled Distance Z */}
+                  <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex flex-col justify-between">
+                    <div>
+                      <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                        Scaled Distance (Z)
+                      </p>
+                      <p class="text-2xl font-mono font-bold text-slate-900 tracking-tight mt-1">
+                        {activeCalc.Z.toFixed(3)}
+                        <span class="text-xs font-normal text-slate-400 ml-1.5">m/kg⅓</span>
+                      </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center text-xs text-slate-500">
+                      <span>TNT equivalent: {(activeCalc.tntEqKg * 1000).toFixed(1)} g</span>
+                      {isCompareMode && pinnedConfig && (
+                        <span class="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-mono">
+                          Ref: {pinnedConfig.Z.toFixed(2)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* KPI 3: Wave Planarity */}
+                  <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex flex-col justify-between">
+                    <div>
+                      <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                        Wave Planarity (at exit)
+                      </p>
+                      <div class="flex items-center gap-2 mt-2">
+                        <span class={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border ${activeCalc.planarity.textClass}`}>
+                          <span class={`w-1.5 h-1.5 rounded-full mr-1.5 bg-${activeCalc.planarity.color}-500`} style={{ backgroundColor: activeCalc.planarity.fillHex }}></span>
+                          {activeCalc.planarity.status}
+                        </span>
+                      </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center text-xs text-slate-500">
+                      <span>Develop Ratio: {(activeCalc.planarity.ratio * 100).toFixed(1)}%</span>
+                      {isCompareMode && pinnedConfig && (
+                        <span class="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-mono">
+                          Ref: {pinnedConfig.planarity.status}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                </div>
+
+                {/* LIVE SCHEMATIC VIEW */}
+                <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+                  <div class="flex justify-between items-center mb-4">
+                    <div>
+                      <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">
+                        EDST Geometrical Schematic
+                      </h3>
+                      <p class="text-xs text-slate-500">
+                        Live structural dimensions mapping planar wave development inside the tube
+                      </p>
+                    </div>
+                    <span class="text-[10px] font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded">
+                      Scale: Auto-fit
+                    </span>
+                  </div>
+
+                  {/* SVG Drawing Block */}
+                  <div class="w-full bg-slate-50 border border-slate-200 rounded-lg overflow-hidden p-4">
+                    <svg
+                      viewBox="0 0 800 280"
+                      class="w-full h-auto drop-shadow-sm select-none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      {/* Definitions for Gradients and Markers */}
+                      <defs>
+                        {/* Non-planar Wave Gradient */}
+                        <linearGradient id="redWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stop-color="#fee2e2" stop-opacity="0.8" />
+                          <stop offset="100%" stop-color="#fee2e2" stop-opacity="0.2" />
+                        </linearGradient>
+                        {/* Transitional Wave Gradient */}
+                        <linearGradient id="yellowWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.8" />
+                          <stop offset="100%" stop-color="#fef3c7" stop-opacity="0.2" />
+                        </linearGradient>
+                        {/* Planar Wave Gradient */}
+                        <linearGradient id="greenWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stop-color="#d1fae5" stop-opacity="0.8" />
+                          <stop offset="100%" stop-color="#d1fae5" stop-opacity="0.5" />
+                        </linearGradient>
+
+                        {/* Secondary/Reference Gradients */}
+                        <linearGradient id="refGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stop-color="#cbd5e1" stop-opacity="0.4" />
+                          <stop offset="100%" stop-color="#cbd5e1" stop-opacity="0.1" />
+                        </linearGradient>
+
+                        {/* Dimension Arrowhead */}
+                        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                          <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+                        </marker>
+                      </defs>
+
+                      {/* RENDER DYNAMIC SCHEMATICS (Active vs Pinned Reference) */}
+                      {(() => {
+                        const renderTube = (yOffset, dVal, sVal, lVal, isRef, planData) => {
+                          const totalXAvailable = 700;
+                          const totalPhysLength = sVal + lVal;
+                          const pixPerM = totalXAvailable / totalPhysLength;
+
+                          const startX = 60;
+                          const chargeX = startX;
+                          const tubeX = startX + sVal * pixPerM;
+                          const tubeW = lVal * pixPerM;
+
+                          // Map diameter to display height: min physical 0.1m, max 1.0m.
+                          // Map to a reasonable height (20px to 90px)
+                          const dHeight = 25 + (dVal - 0.1) * (65 / 0.9);
+                          const tubeY = yOffset - dHeight / 2;
+
+                          // Wave Planarity Regions calculation
+                          const devLength = planData.l_planar;
+                          const nonPlanarBoundary = Math.min(lVal, 0.50 * devLength);
+                          const transBoundary = Math.min(lVal, 0.75 * devLength);
+
+                          const nonPlanarW = nonPlanarBoundary * pixPerM;
+                          const transW = (transBoundary - nonPlanarBoundary) * pixPerM;
+                          const planarW = Math.max(0, lVal - transBoundary) * pixPerM;
+
+                          return (
+                            <g class="transition-all duration-300">
+                              {/* Standoff Dimension Line */}
+                              <line
+                                x1={chargeX}
+                                y1={yOffset}
+                                x2={tubeX}
+                                y2={yOffset}
+                                stroke="#94a3b8"
+                                stroke-width="1"
+                                stroke-dasharray={isRef ? "4,4" : "none"}
+                              />
+
+                              {/* Dimension Label (R) */}
+                              <text
+                                x={chargeX + (sVal * pixPerM) / 2}
+                                y={yOffset - 10}
+                                fill="#475569"
+                                font-size="10"
+                                font-family="monospace"
+                                text-anchor="middle"
+                              >
+                                R = {sVal.toFixed(2)}m
+                              </text>
+
+                              {/* Tube Body Outer Rectangle */}
                               <rect
                                 x={tubeX}
                                 y={tubeY}
                                 width={tubeW}
                                 height={dHeight}
-                                fill="url(#refGrad)"
+                                fill="none"
+                                stroke={isRef ? "#cbd5e1" : "#475569"}
+                                stroke-width={isRef ? "1.5" : "2"}
+                                stroke-dasharray={isRef ? "5,5" : "none"}
                               />
-                            ) : (
-                              <>
-                                {/* Non-planar section */}
-                                {nonPlanarW > 0 && (
-                                  <rect
-                                    x={tubeX}
-                                    y={tubeY}
-                                    width={nonPlanarW}
-                                    height={dHeight}
-                                    fill="url(#redWaveGrad)"
-                                  />
-                                )}
-                                {/* Transitional section */}
-                                {transW > 0 && (
-                                  <rect
-                                    x={tubeX + nonPlanarW}
-                                    y={tubeY}
-                                    width={transW}
-                                    height={dHeight}
-                                    fill="url(#yellowWaveGrad)"
-                                  />
-                                )}
-                                {/* Planar section */}
-                                {planarW > 0 && (
-                                  <rect
-                                    x={tubeX + nonPlanarW + transW}
-                                    y={tubeY}
-                                    width={planarW}
-                                    height={dHeight}
-                                    fill="url(#greenWaveGrad)"
-                                  />
-                                )}
 
-                                {/* Wavefront lines drawing inside the tube */}
-                                {(() => {
-                                  const wavefronts = [];
-                                  const numWavefronts = 14;
-                                  for (let i = 1; i < numWavefronts; i++) {
-                                    const slicePhysX = (lVal / numWavefronts) * i;
-                                    const sliceX = tubeX + slicePhysX * pixPerM;
-                                    
-                                    if (slicePhysX < nonPlanarBoundary) {
-                                      // Deeply curved arc (Non-planar)
-                                      const arcCurvature = 14 * (1 - (slicePhysX / nonPlanarBoundary));
-                                      wavefronts.push(
-                                        <path
-                                          key={i}
-                                          d={`M ${sliceX - arcCurvature} ${tubeY} Q ${sliceX + arcCurvature} ${yOffset} ${sliceX - arcCurvature} ${tubeY + dHeight}`}
-                                          fill="none"
-                                          stroke="rgba(239, 68, 68, 0.45)"
-                                          stroke-width="1.5"
-                                        />
-                                      );
-                                    } else if (slicePhysX < transBoundary) {
-                                      // Slightly flattened wave (Transitional)
-                                      const transitionProgress = (slicePhysX - nonPlanarBoundary) / (transBoundary - nonPlanarBoundary);
-                                      const arcCurvature = 4 * (1 - transitionProgress);
-                                      wavefronts.push(
-                                        <path
-                                          key={i}
-                                          d={`M ${sliceX - arcCurvature} ${tubeY} Q ${sliceX + arcCurvature} ${yOffset} ${sliceX - arcCurvature} ${tubeY + dHeight}`}
-                                          fill="none"
-                                          stroke="rgba(245, 158, 11, 0.4)"
-                                          stroke-width="1.5"
-                                        />
-                                      );
-                                    } else {
-                                      // Flat 1D Plane (Planar)
-                                      wavefronts.push(
-                                        <line
-                                          key={i}
-                                          x1={sliceX}
-                                          y1={tubeY}
-                                          x2={sliceX}
-                                          y2={tubeY + dHeight}
-                                          stroke="rgba(34, 197, 94, 0.4)"
-                                          stroke-width="1.5"
-                                        />
-                                      );
+                              {/* Planarity Fill Waves (Only if Active, or simple grey fill for Reference) */}
+                              {isRef ? (
+                                <rect
+                                  x={tubeX}
+                                  y={tubeY}
+                                  width={tubeW}
+                                  height={dHeight}
+                                  fill="url(#refGrad)"
+                                />
+                              ) : (
+                                <>
+                                  {/* Non-planar section */}
+                                  {nonPlanarW > 0 && (
+                                    <rect
+                                      x={tubeX}
+                                      y={tubeY}
+                                      width={nonPlanarW}
+                                      height={dHeight}
+                                      fill="url(#redWaveGrad)"
+                                    />
+                                  )}
+                                  {/* Transitional section */}
+                                  {transW > 0 && (
+                                    <rect
+                                      x={tubeX + nonPlanarW}
+                                      y={tubeY}
+                                      width={transW}
+                                      height={dHeight}
+                                      fill="url(#yellowWaveGrad)"
+                                    />
+                                  )}
+                                  {/* Planar section */}
+                                  {planarW > 0 && (
+                                    <rect
+                                      x={tubeX + nonPlanarW + transW}
+                                      y={tubeY}
+                                      width={planarW}
+                                      height={dHeight}
+                                      fill="url(#greenWaveGrad)"
+                                    />
+                                  )}
+
+                                  {/* Wavefront lines drawing inside the tube */}
+                                  {(() => {
+                                    const wavefronts = [];
+                                    const numWavefronts = 14;
+                                    for (let i = 1; i < numWavefronts; i++) {
+                                      const slicePhysX = (lVal / numWavefronts) * i;
+                                      const sliceX = tubeX + slicePhysX * pixPerM;
+
+                                      if (slicePhysX < nonPlanarBoundary) {
+                                        // Deeply curved arc (Non-planar)
+                                        const arcCurvature = 14 * (1 - (slicePhysX / nonPlanarBoundary));
+                                        wavefronts.push(
+                                          <path
+                                            key={i}
+                                            d={`M ${sliceX - arcCurvature} ${tubeY} Q ${sliceX + arcCurvature} ${yOffset} ${sliceX - arcCurvature} ${tubeY + dHeight}`}
+                                            fill="none"
+                                            stroke="rgba(239, 68, 68, 0.45)"
+                                            stroke-width="1.5"
+                                          />
+                                        );
+                                      } else if (slicePhysX < transBoundary) {
+                                        // Slightly flattened wave (Transitional)
+                                        const transitionProgress = (slicePhysX - nonPlanarBoundary) / (transBoundary - nonPlanarBoundary);
+                                        const arcCurvature = 4 * (1 - transitionProgress);
+                                        wavefronts.push(
+                                          <path
+                                            key={i}
+                                            d={`M ${sliceX - arcCurvature} ${tubeY} Q ${sliceX + arcCurvature} ${yOffset} ${sliceX - arcCurvature} ${tubeY + dHeight}`}
+                                            fill="none"
+                                            stroke="rgba(245, 158, 11, 0.4)"
+                                            stroke-width="1.5"
+                                          />
+                                        );
+                                      } else {
+                                        // Flat 1D Plane (Planar)
+                                        wavefronts.push(
+                                          <line
+                                            key={i}
+                                            x1={sliceX}
+                                            y1={tubeY}
+                                            x2={sliceX}
+                                            y2={tubeY + dHeight}
+                                            stroke="rgba(34, 197, 94, 0.4)"
+                                            stroke-width="1.5"
+                                          />
+                                        );
+                                      }
                                     }
-                                  }
-                                  return wavefronts;
-                                })()}
-                              </>
-                            )}
+                                    return wavefronts;
+                                  })()}
+                                </>
+                              )}
 
-                            {/* Tube Dimensions (L & D) */}
-                            {/* Height (Diameter D) */}
-                            <line
-                              x1={tubeX + tubeW + 15}
-                              y1={tubeY}
-                              x2={tubeX + tubeW + 15}
-                              y2={tubeY + dHeight}
-                              stroke="#64748b"
-                              stroke-width="1"
-                              marker-start="url(#arrow)"
-                              marker-end="url(#arrow)"
-                            />
-                            <text
-                              x={tubeX + tubeW + 25}
-                              y={yOffset + 4}
-                              fill="#475569"
-                              font-size="9"
-                              font-family="monospace"
-                              text-anchor="start"
-                            >
-                              D = {dVal.toFixed(2)}m
-                            </text>
+                              {/* Tube Dimensions (L & D) */}
+                              {/* Height (Diameter D) */}
+                              <line
+                                x1={tubeX + tubeW + 15}
+                                y1={tubeY}
+                                x2={tubeX + tubeW + 15}
+                                y2={tubeY + dHeight}
+                                stroke="#64748b"
+                                stroke-width="1"
+                                marker-start="url(#arrow)"
+                                marker-end="url(#arrow)"
+                              />
+                              <text
+                                x={tubeX + tubeW + 25}
+                                y={yOffset + 4}
+                                fill="#475569"
+                                font-size="9"
+                                font-family="monospace"
+                                text-anchor="start"
+                              >
+                                D = {dVal.toFixed(2)}m
+                              </text>
 
-                            {/* Length (L) */}
-                            <line
-                              x1={tubeX}
-                              y1={tubeY + dHeight + 12}
-                              x2={tubeX + tubeW}
-                              y2={tubeY + dHeight + 12}
-                              stroke="#64748b"
-                              stroke-width="1"
-                              marker-start="url(#arrow)"
-                              marker-end="url(#arrow)"
-                            />
-                            <text
-                              x={tubeX + tubeW / 2}
-                              y={tubeY + dHeight + 24}
-                              fill="#475569"
-                              font-size="9"
-                              font-family="monospace"
-                              text-anchor="middle"
-                            >
-                              L = {lVal.toFixed(1)}m
-                            </text>
+                              {/* Length (L) */}
+                              <line
+                                x1={tubeX}
+                                y1={tubeY + dHeight + 12}
+                                x2={tubeX + tubeW}
+                                y2={tubeY + dHeight + 12}
+                                stroke="#64748b"
+                                stroke-width="1"
+                                marker-start="url(#arrow)"
+                                marker-end="url(#arrow)"
+                              />
+                              <text
+                                x={tubeX + tubeW / 2}
+                                y={tubeY + dHeight + 24}
+                                fill="#475569"
+                                font-size="9"
+                                font-family="monospace"
+                                text-anchor="middle"
+                              >
+                                L = {lVal.toFixed(1)}m
+                              </text>
 
-                            {/* Charge Graphic (Explosive Circle) */}
-                            <circle
-                              cx={chargeX}
-                              cy={yOffset}
-                              r={isRef ? 6 : 8}
-                              fill={isRef ? "#64748b" : "#ef4444"}
-                              stroke="#ffffff"
-                              stroke-width="2"
-                            />
-                            {/* Sparks around active charge */}
-                            {!isRef && (
-                              <g stroke="#f59e0b" stroke-width="1.5">
-                                <line x1={chargeX-12} y1={yOffset} x2={chargeX-16} y2={yOffset} />
-                                <line x1={chargeX+12} y1={yOffset} x2={chargeX+16} y2={yOffset} />
-                                <line x1={chargeX} y1={yOffset-12} x2={chargeX} y2={yOffset-16} />
-                                <line x1={chargeX} y1={yOffset+12} x2={chargeX} y2={yOffset+16} />
-                                <line x1={chargeX-8} y1={yOffset-8} x2={chargeX-12} y2={yOffset-12} />
-                                <line x1={chargeX+8} y1={yOffset+8} x2={chargeX+12} y2={yOffset+12} />
-                              </g>
-                            )}
-                            <text
-                              x={chargeX}
-                              y={yOffset + (isRef ? 18 : 22)}
-                              fill="#334155"
-                              font-size="10"
-                              font-weight="bold"
-                              font-family="sans-serif"
-                              text-anchor="middle"
-                            >
-                              {isRef ? "Ref" : "C4 Charge"} ({(isRef ? pinnedConfig.c4Mass : c4Mass)}g)
-                            </text>
-                          </g>
-                        );
-                      };
+                              {/* Charge Graphic (Explosive Circle) */}
+                              <circle
+                                cx={chargeX}
+                                cy={yOffset}
+                                r={isRef ? 6 : 8}
+                                fill={isRef ? "#64748b" : "#ef4444"}
+                                stroke="#ffffff"
+                                stroke-width="2"
+                              />
+                              {/* Sparks around active charge */}
+                              {!isRef && (
+                                <g stroke="#f59e0b" stroke-width="1.5">
+                                  <line x1={chargeX-12} y1={yOffset} x2={chargeX-16} y2={yOffset} />
+                                  <line x1={chargeX+12} y1={yOffset} x2={chargeX+16} y2={yOffset} />
+                                  <line x1={chargeX} y1={yOffset-12} x2={chargeX} y2={yOffset-16} />
+                                  <line x1={chargeX} y1={yOffset+12} x2={chargeX} y2={yOffset+16} />
+                                  <line x1={chargeX-8} y1={yOffset-8} x2={chargeX-12} y2={yOffset-12} />
+                                  <line x1={chargeX+8} y1={yOffset+8} x2={chargeX+12} y2={yOffset+12} />
+                                </g>
+                              )}
+                              <text
+                                x={chargeX}
+                                y={yOffset + (isRef ? 18 : 22)}
+                                fill="#334155"
+                                font-size="10"
+                                font-weight="bold"
+                                font-family="sans-serif"
+                                text-anchor="middle"
+                              >
+                                {isRef ? "Ref" : "C4 Charge"} ({(isRef ? pinnedConfig.c4Mass : c4Mass)}g)
+                              </text>
+                            </g>
+                          );
+                        };
 
-                      if (isCompareMode && pinnedConfig) {
-                        return (
-                          <>
-                            {/* Active Schematic top half */}
-                            {renderTube(75, diameter, standoff, length, false, activeCalc.planarity)}
-                            {/* Reference Divider Line */}
-                            <line x1="20" y1="145" x2="780" y2="145" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="8,8" />
-                            {/* Reference Schematic bottom half */}
-                            {renderTube(205, pinnedConfig.diameter, pinnedConfig.standoff, pinnedConfig.length, true, pinnedConfig.planarity)}
-                          </>
-                        );
-                      } else {
-                        // Render standard single active tube centered
-                        return renderTube(125, diameter, standoff, length, false, activeCalc.planarity);
-                      }
-                    })()}
+                        if (isCompareMode && pinnedConfig) {
+                          return (
+                            <>
+                              {/* Active Schematic top half */}
+                              {renderTube(75, diameter, standoff, length, false, activeCalc.planarity)}
+                              {/* Reference Divider Line */}
+                              <line x1="20" y1="145" x2="780" y2="145" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="8,8" />
+                              {/* Reference Schematic bottom half */}
+                              {renderTube(205, pinnedConfig.diameter, pinnedConfig.standoff, pinnedConfig.length, true, pinnedConfig.planarity)}
+                            </>
+                          );
+                        } else {
+                          // Render standard single active tube centered
+                          return renderTube(125, diameter, standoff, length, false, activeCalc.planarity);
+                        }
+                      })()}
 
-                  </svg>
+                    </svg>
+                  </div>
+
+                  {/* Legend for Wavefront Development */}
+                  <div class="flex flex-wrap justify-center items-center gap-6 mt-4 text-xs font-medium border-t border-slate-100 pt-3">
+                    <span class="text-slate-500 mr-2">Shockfront Development:</span>
+                    <div class="flex items-center gap-1.5">
+                      <span class="w-3 h-3 bg-rose-100 border border-rose-300 rounded-sm"></span>
+                      <span class="text-rose-700">Non-Planar Zone (&lt;50%)</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="w-3 h-3 bg-amber-100 border border-amber-300 rounded-sm"></span>
+                      <span class="text-amber-800">Transitional Zone (50%-75%)</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="w-3 h-3 bg-emerald-100 border border-emerald-300 rounded-sm"></span>
+                      <span class="text-emerald-700">Planar Zone (&ge;75%)</span>
+                    </div>
+                  </div>
+
                 </div>
 
-                {/* Legend for Wavefront Development */}
-                <div class="flex flex-wrap justify-center items-center gap-6 mt-4 text-xs font-medium border-t border-slate-100 pt-3">
-                  <span class="text-slate-500 mr-2">Shockfront Development:</span>
-                  <div class="flex items-center gap-1.5">
-                    <span class="w-3 h-3 bg-rose-100 border border-rose-300 rounded-sm"></span>
-                    <span class="text-rose-700">Non-Planar Zone (&lt;50%)</span>
+                {/* RECHARTS EMPIRICAL CURVE & ACTIVE OPERATING POINT */}
+                <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+                  <div>
+                    <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">
+                      Reflected Pressure vs. Scaled Distance (Z)
+                    </h3>
+                    <p class="text-xs text-slate-500 mb-4">
+                      Visualizing shock strength decay across distance. Your current configuration coordinate is marked.
+                    </p>
                   </div>
-                  <div class="flex items-center gap-1.5">
-                    <span class="w-3 h-3 bg-amber-100 border border-amber-300 rounded-sm"></span>
-                    <span class="text-amber-800">Transitional Zone (50%-75%)</span>
-                  </div>
-                  <div class="flex items-center gap-1.5">
-                    <span class="w-3 h-3 bg-emerald-100 border border-emerald-300 rounded-sm"></span>
-                    <span class="text-emerald-700">Planar Zone (&ge;75%)</span>
-                  </div>
-                </div>
 
-              </div>
-
-              {/* RECHARTS EMPIRICAL CURVE & ACTIVE OPERATING POINT */}
-              <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
-                <div>
-                  <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">
-                    Reflected Pressure vs. Scaled Distance (Z)
-                  </h3>
-                  <p class="text-xs text-slate-500 mb-4">
-                    Visualizing shock strength decay across distance. Your current configuration coordinate is marked.
-                  </p>
-                </div>
-
-                <div class="h-80 w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart
-                      data={chartData}
-                      margin={{ top: 20, right: 30, left: 10, bottom: 20 }}
-                    >
-                      <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                      <XAxis
-                        dataKey="Z"
-                        type="number"
-                        domain={[0.2, 5.0]}
-                        tick={{ fill: '#64748b', fontSize: 10, fontFamily: 'monospace' }}
-                        stroke="#cbd5e1"
+                  <div class="h-80 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart
+                        data={chartData}
+                        margin={{ top: 20, right: 30, left: 10, bottom: 20 }}
                       >
-                        <Label value="Scaled Distance Z (m/kg^1/3)" offset={-10} position="insideBottom" fill="#475569" style={{ fontSize: '11px', fontWeight: '500' }} />
-                      </XAxis>
-                      <YAxis
-                        type="number"
-                        domain={[0, 'auto']}
-                        tick={{ fill: '#64748b', fontSize: 10, fontFamily: 'monospace' }}
-                        stroke="#cbd5e1"
-                      >
-                        <Label value={`Reflected Overpressure (${unit})`} angle={-90} position="insideLeft" offset={0} fill="#475569" style={{ fontSize: '11px', fontWeight: '500' }} />
-                      </YAxis>
-                      
-                      <Tooltip
-                        contentStyle={{ backgroundColor: '#1e293b', border: 'none', borderRadius: '8px', color: '#fff', fontSize: '11px', fontFamily: 'monospace' }}
-                        formatter={(value, name) => [
-                          unit === 'kPa' ? `${Math.round(value).toLocaleString()} kPa` : `${(value / 1000).toFixed(3)} MPa`, 
-                          name
-                        ]}
-                        labelFormatter={(label) => `Scaled Distance Z: ${label} m/kg⅓`}
-                      />
-                      
-                      <Legend verticalAlign="top" height={36} iconType="circle" style={{ fontSize: '12px' }} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                        <XAxis
+                          dataKey="Z"
+                          type="number"
+                          domain={[0.2, 5.0]}
+                          tick={{ fill: '#64748b', fontSize: 10, fontFamily: 'monospace' }}
+                          stroke="#cbd5e1"
+                        >
+                          <Label value="Scaled Distance Z (m/kg^1/3)" offset={-10} position="insideBottom" fill="#475569" style={{ fontSize: '11px', fontWeight: '500' }} />
+                        </XAxis>
+                        <YAxis
+                          type="number"
+                          domain={[0, 'auto']}
+                          tick={{ fill: '#64748b', fontSize: 10, fontFamily: 'monospace' }}
+                          stroke="#cbd5e1"
+                        >
+                          <Label value={`Reflected Overpressure (${unit})`} angle={-90} position="insideLeft" offset={0} fill="#475569" style={{ fontSize: '11px', fontWeight: '500' }} />
+                        </YAxis>
 
-                      {/* Active Curve */}
-                      <Line
-                        type="monotone"
-                        dataKey="Active Correlation"
-                        stroke="#4f46e5"
-                        strokeWidth={2.5}
-                        dot={false}
-                        activeDot={false}
-                        name={`Active (${correlation === 'henrych' ? 'Henrych' : 'KB'})`}
-                      />
+                        <Tooltip
+                          contentStyle={{ backgroundColor: '#1e293b', border: 'none', borderRadius: '8px', color: '#fff', fontSize: '11px', fontFamily: 'monospace' }}
+                          formatter={(value, name) => [
+                            unit === 'kPa' ? `${Math.round(value).toLocaleString()} kPa` : `${(value / 1000).toFixed(3)} MPa`,
+                            name
+                          ]}
+                          labelFormatter={(label) => `Scaled Distance Z: ${label} m/kg⅓`}
+                        />
 
-                      {/* Reference/Baseline Curve (Compare Mode) */}
-                      {isCompareMode && pinnedConfig && (
+                        <Legend verticalAlign="top" height={36} iconType="circle" style={{ fontSize: '12px' }} />
+
+                        {/* Active Curve */}
                         <Line
                           type="monotone"
-                          dataKey="Reference Correlation"
-                          stroke="#64748b"
-                          strokeWidth={2}
-                          strokeDasharray="4 4"
+                          dataKey="Active Correlation"
+                          stroke="#4f46e5"
+                          strokeWidth={2.5}
                           dot={false}
                           activeDot={false}
-                          name={`Ref Baseline (${pinnedConfig.correlation === 'henrych' ? 'Henrych' : 'KB'})`}
+                          name={`Active (${correlation === 'henrych' ? 'Henrych' : 'KB'})`}
                         />
-                      )}
 
-                      {/* Current Active Dot Marker */}
-                      <ReferenceDot
-                        x={parseFloat(activeCalc.Z.toFixed(3))}
-                        y={parseFloat(activeCalc.pressureKpa.toFixed(1))}
-                        r={6}
-                        fill="#4f46e5"
-                        stroke="#ffffff"
-                        strokeWidth={2}
-                        label={{ value: 'Current', fill: '#4f46e5', fontSize: 10, fontWeight: 'bold', position: 'top', offset: 10 }}
-                      />
+                        {/* Reference/Baseline Curve (Compare Mode) */}
+                        {isCompareMode && pinnedConfig && (
+                          <Line
+                            type="monotone"
+                            dataKey="Reference Correlation"
+                            stroke="#64748b"
+                            strokeWidth={2}
+                            strokeDasharray="4 4"
+                            dot={false}
+                            activeDot={false}
+                            name={`Ref Baseline (${pinnedConfig.correlation === 'henrych' ? 'Henrych' : 'KB'})`}
+                          />
+                        )}
 
-                      {/* Reference Baseline Dot Marker */}
-                      {isCompareMode && pinnedConfig && (
+                        {/* Current Active Dot Marker */}
                         <ReferenceDot
-                          x={parseFloat(pinnedConfig.Z.toFixed(3))}
-                          y={parseFloat(pinnedConfig.pressureKpa.toFixed(1))}
+                          x={parseFloat(activeCalc.Z.toFixed(3))}
+                          y={parseFloat(activeCalc.pressureKpa.toFixed(1))}
                           r={6}
-                          fill="#64748b"
+                          fill="#4f46e5"
                           stroke="#ffffff"
                           strokeWidth={2}
-                          label={{ value: 'Baseline', fill: '#64748b', fontSize: 10, fontWeight: 'bold', position: 'bottom', offset: 10 }}
+                          label={{ value: 'Current', fill: '#4f46e5', fontSize: 10, fontWeight: 'bold', position: 'top', offset: 10 }}
                         />
-                      )}
-                    </LineChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
 
-              {/* COMPARE CONFIGS TABLE (Only in Compare Mode) */}
-              {isCompareMode && pinnedConfig && (
-                <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
-                  <div class="border-b border-slate-100 pb-3 mb-4 flex justify-between items-center">
-                    <div>
-                      <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">
-                        Baseline Comparison Details
-                      </h3>
-                      <p class="text-xs text-slate-500">
-                        Side-by-side performance review of active adjustments against locked baseline
-                      </p>
-                    </div>
-                    <button
-                      onClick={clearReference}
-                      class="text-xs text-slate-400 hover:text-slate-600 transition-colors"
-                    >
-                      Clear Comparison
-                    </button>
-                  </div>
-
-                  <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse text-xs">
-                      <thead>
-                        <tr class="border-b border-slate-200 text-slate-400 font-semibold uppercase text-[10px] tracking-wider">
-                          <th class="pb-2">Metric / Setting</th>
-                          <th class="pb-2">Active Config</th>
-                          <th class="pb-2">Baseline Ref</th>
-                          <th class="pb-2 text-right">Delta (%)</th>
-                        </tr>
-                      </thead>
-                      <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
-                        <tr>
-                          <td class="py-2.5">Explosive Mass (C4)</td>
-                          <td class="py-2.5 font-mono text-slate-900">{c4Mass} g</td>
-                          <td class="py-2.5 font-mono text-slate-500">{pinnedConfig.c4Mass} g</td>
-                          {(() => {
-                            const pct = ((c4Mass - pinnedConfig.c4Mass) / pinnedConfig.c4Mass) * 100;
-                            return (
-                              <td class={`py-2.5 text-right font-mono ${pct >= 0 ? 'text-indigo-600' : 'text-rose-600'}`}>
-                                {pct >= 0 ? '+' : ''}{pct.toFixed(1)}%
-                              </td>
-                            );
-                          })()}
-                        </tr>
-                        <tr>
-                          <td class="py-2.5">Stand-off Distance (R)</td>
-                          <td class="py-2.5 font-mono text-slate-900">{standoff.toFixed(2)} m</td>
-                          <td class="py-2.5 font-mono text-slate-500">{pinnedConfig.standoff.toFixed(2)} m</td>
-                          {(() => {
-                            const pct = ((standoff - pinnedConfig.standoff) / pinnedConfig.standoff) * 100;
-                            return (
-                              <td class={`py-2.5 text-right font-mono ${pct >= 0 ? 'text-indigo-600' : 'text-rose-600'}`}>
-                                {pct >= 0 ? '+' : ''}{pct.toFixed(1)}%
-                              </td>
-                            );
-                          })()}
-                        </tr>
-                        <tr>
-                          <td class="py-2.5">Tube Volume (Area * L)</td>
-                          <td class="py-2.5 font-mono text-slate-900">
-                            {(Math.PI * Math.pow(diameter/2, 2) * length).toFixed(3)} m³
-                          </td>
-                          <td class="py-2.5 font-mono text-slate-500">
-                            {(Math.PI * Math.pow(pinnedConfig.diameter/2, 2) * pinnedConfig.length).toFixed(3)} m³
-                          </td>
-                          {(() => {
-                            const activeVol = Math.PI * Math.pow(diameter/2, 2) * length;
-                            const refVol = Math.PI * Math.pow(pinnedConfig.diameter/2, 2) * pinnedConfig.length;
-                            const pct = ((activeVol - refVol) / refVol) * 100;
-                            return (
-                              <td class={`py-2.5 text-right font-mono ${pct >= 0 ? 'text-indigo-600' : 'text-rose-600'}`}>
-                                {pct >= 0 ? '+' : ''}{pct.toFixed(1)}%
-                              </td>
-                            );
-                          })()}
-                        </tr>
-                        <tr>
-                          <td class="py-2.5">Scaled Distance (Z)</td>
-                          <td class="py-2.5 font-mono text-slate-900">{activeCalc.Z.toFixed(3)}</td>
-                          <td class="py-2.5 font-mono text-slate-500">{pinnedConfig.Z.toFixed(3)}</td>
-                          {(() => {
-                            const pct = ((activeCalc.Z - pinnedConfig.Z) / pinnedConfig.Z) * 100;
-                            return (
-                              <td class={`py-2.5 text-right font-mono ${pct >= 0 ? 'text-indigo-600' : 'text-rose-600'}`}>
-                                {pct >= 0 ? '+' : ''}{pct.toFixed(1)}%
-                              </td>
-                            );
-                          })()}
-                        </tr>
-                        <tr class="bg-slate-50">
-                          <td class="py-2.5 font-bold">Reflected Overpressure</td>
-                          <td class="py-2.5 font-mono font-bold text-indigo-600">{formatPressure(activeCalc.pressureKpa)}</td>
-                          <td class="py-2.5 font-mono text-slate-500">{formatPressure(pinnedConfig.pressureKpa)}</td>
-                          {(() => {
-                            const pct = ((activeCalc.pressureKpa - pinnedConfig.pressureKpa) / pinnedConfig.pressureKpa) * 100;
-                            return (
-                              <td class={`py-2.5 text-right font-mono font-bold ${pct >= 0 ? 'text-indigo-600' : 'text-rose-600'}`}>
-                                {pct >= 0 ? '+' : ''}{pct.toFixed(1)}%
-                              </td>
-                            );
-                          })()}
-                        </tr>
-                      </tbody>
-                    </table>
+                        {/* Reference Baseline Dot Marker */}
+                        {isCompareMode && pinnedConfig && (
+                          <ReferenceDot
+                            x={parseFloat(pinnedConfig.Z.toFixed(3))}
+                            y={parseFloat(pinnedConfig.pressureKpa.toFixed(1))}
+                            r={6}
+                            fill="#64748b"
+                            stroke="#ffffff"
+                            strokeWidth={2}
+                            label={{ value: 'Baseline', fill: '#64748b', fontSize: 10, fontWeight: 'bold', position: 'bottom', offset: 10 }}
+                          />
+                        )}
+                      </LineChart>
+                    </ResponsiveContainer>
                   </div>
                 </div>
-              )}
 
-              {/* COLLAPSIBLE REFERENCE PANEL: ASSUMPTIONS & THEORY */}
-              <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-                <button
-                  onClick={() => setIsAssumptionsOpen(!isAssumptionsOpen)}
-                  class="w-full px-6 py-4 flex justify-between items-center bg-slate-50 hover:bg-slate-100/80 transition-colors border-b border-slate-200 text-left"
-                >
-                  <div class="flex items-center gap-2">
-                    <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                    </svg>
-                    <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">
-                      Assumptions &amp; Correlations Used
-                    </h3>
-                  </div>
-                  <span>
-                    {isAssumptionsOpen ? (
-                      <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                      </svg>
-                    ) : (
-                      <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                      </svg>
-                    )}
-                  </span>
-                </button>
-
-                {isAssumptionsOpen && (
-                  <div class="p-6 space-y-4 text-xs text-slate-600 leading-relaxed max-h-[400px] overflow-y-auto">
-                    <div>
-                      <h4 class="font-bold text-slate-800 text-[13px] mb-1">Hopkinson-Cranz Blast Scaling Law</h4>
-                      <p>
-                        The scaled distance $Z$ represents the dimensional scaling of spherical blast waves:
-                      </p>
-                      <p class="font-mono bg-slate-50 p-2 rounded text-slate-700 my-1.5 border border-slate-100">
-                        Z = R / (W_tnt)^(1/3)
-                      </p>
-                      <p>
-                        where <strong class="text-slate-800">R</strong> is the standoff distance in meters, and <strong class="text-slate-800">W_tnt</strong> is the charge weight normalized to equivalent TNT mass in kilograms. The C4 mass $W_{\text{C4}}$ is converted using the equivalence factor:
-                      </p>
-                      <p class="font-mono bg-slate-50 p-2 rounded text-slate-700 my-1.5 border border-slate-100">
-                        W_tnt = (W_c4 / 1000) * equivalence_factor
-                      </p>
+                {/* COMPARE CONFIGS TABLE (Only in Compare Mode) */}
+                {isCompareMode && pinnedConfig && (
+                  <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+                    <div class="border-b border-slate-100 pb-3 mb-4 flex justify-between items-center">
+                      <div>
+                        <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">
+                          Baseline Comparison Details
+                        </h3>
+                        <p class="text-xs text-slate-500">
+                          Side-by-side performance review of active adjustments against locked baseline
+                        </p>
+                      </div>
+                      <button
+                        onClick={clearReference}
+                        class="text-xs text-slate-400 hover:text-slate-600 transition-colors"
+                      >
+                        Clear Comparison
+                      </button>
                     </div>
 
-                    <hr class="border-slate-100" />
-
-                    <div>
-                      <h4 class="font-bold text-slate-800 text-[13px] mb-1">Empirical Reflected Overpressure Models</h4>
-                      <p class="mb-2">
-                        This calculator compares two standard methods to derive peak normal reflected pressure $P_r$:
-                      </p>
-                      <ul class="list-disc pl-5 space-y-1">
-                        <li>
-                          <strong class="text-slate-800">Henrych (1979) Correlation:</strong> First, incident peak overpressure ($P_{so}$) is calculated in bar via three regional polynomials based on the domain of $Z$. Reflected overpressure is then solved analytically using the classical Rankine-Hugoniot relation in air ($\gamma = 1.4, P_0 = 101.325\text{ kPa}$):
-                          <div class="font-mono bg-slate-50 p-2 rounded text-slate-700 my-1.5 border border-slate-100">
-                            P_r = 2 * P_so * (7 * P0 + 4 * P_so) / (7 * P0 + P_so)
-                          </div>
-                        </li>
-                        <li>
-                          <strong class="text-slate-800">Kingery-Bulmash (KB) Fit:</strong> Derived from standard US Army Technical Manuals, modeled here via log-log high-order polynomial fits. It maps experimental normal reflected blast measurements directly from scaled distance $Z$.
-                        </li>
-                      </ul>
-                    </div>
-
-                    <hr class="border-slate-100" />
-
-                    <div>
-                      <h4 class="font-bold text-slate-800 text-[13px] mb-1">Wave Planarity &amp; Tube Development Model</h4>
-                      <p>
-                        As a spherical blast wave enters a shock tube of diameter $D$, multiple reflections against the boundaries occurs. The wave is estimated to develop into a flat 1D planar propagation front after a development length $L_p$, approximated as:
-                      </p>
-                      <p class="font-mono bg-slate-50 p-2 rounded text-slate-700 my-1.5 border border-slate-100">
-                        L_planar = D * (3.0 + 1.2 * (R / D))
-                      </p>
-                      <p>
-                        The actual tube length $L$ is compared to this development requirement. The status is evaluated as:
-                      </p>
-                      <ul class="list-disc pl-5 space-y-1 my-1.5">
-                        <li><strong class="text-slate-800">Planar:</strong> If $L \ge 0.75 \times L_{\text{planar}}$ (fully established planar profile at exit).</li>
-                        <li><strong class="text-slate-800">Transitional:</strong> If $0.50 \le L/L_{\text{planar}} < 0.75$ (coalescing shockfront, slight curvature remains).</li>
-                        <li><strong class="text-slate-800">Non-planar:</strong> If $L < 0.50 \times L_{\text{planar}}$ (highly spherical and uneven pressure distribution).</li>
-                      </ul>
+                    <div class="overflow-x-auto">
+                      <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                          <tr class="border-b border-slate-200 text-slate-400 font-semibold uppercase text-[10px] tracking-wider">
+                            <th class="pb-2">Metric / Setting</th>
+                            <th class="pb-2">Active Config</th>
+                            <th class="pb-2">Baseline Ref</th>
+                            <th class="pb-2 text-right">Delta (%)</th>
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
+                          <tr>
+                            <td class="py-2.5">Explosive Mass (C4)</td>
+                            <td class="py-2.5 font-mono text-slate-900">{c4Mass} g</td>
+                            <td class="py-2.5 font-mono text-slate-500">{pinnedConfig.c4Mass} g</td>
+                            {(() => {
+                              const pct = ((c4Mass - pinnedConfig.c4Mass) / pinnedConfig.c4Mass) * 100;
+                              return (
+                                <td class={`py-2.5 text-right font-mono ${pct >= 0 ? 'text-indigo-600' : 'text-rose-600'}`}>
+                                  {pct >= 0 ? '+' : ''}{pct.toFixed(1)}%
+                                </td>
+                              );
+                            })()}
+                          </tr>
+                          <tr>
+                            <td class="py-2.5">Stand-off Distance (R)</td>
+                            <td class="py-2.5 font-mono text-slate-900">{standoff.toFixed(2)} m</td>
+                            <td class="py-2.5 font-mono text-slate-500">{pinnedConfig.standoff.toFixed(2)} m</td>
+                            {(() => {
+                              const pct = ((standoff - pinnedConfig.standoff) / pinnedConfig.standoff) * 100;
+                              return (
+                                <td class={`py-2.5 text-right font-mono ${pct >= 0 ? 'text-indigo-600' : 'text-rose-600'}`}>
+                                  {pct >= 0 ? '+' : ''}{pct.toFixed(1)}%
+                                </td>
+                              );
+                            })()}
+                          </tr>
+                          <tr>
+                            <td class="py-2.5">Tube Volume (Area * L)</td>
+                            <td class="py-2.5 font-mono text-slate-900">
+                              {(Math.PI * Math.pow(diameter/2, 2) * length).toFixed(3)} m³
+                            </td>
+                            <td class="py-2.5 font-mono text-slate-500">
+                              {(Math.PI * Math.pow(pinnedConfig.diameter/2, 2) * pinnedConfig.length).toFixed(3)} m³
+                            </td>
+                            {(() => {
+                              const activeVol = Math.PI * Math.pow(diameter/2, 2) * length;
+                              const refVol = Math.PI * Math.pow(pinnedConfig.diameter/2, 2) * pinnedConfig.length;
+                              const pct = ((activeVol - refVol) / refVol) * 100;
+                              return (
+                                <td class={`py-2.5 text-right font-mono ${pct >= 0 ? 'text-indigo-600' : 'text-rose-600'}`}>
+                                  {pct >= 0 ? '+' : ''}{pct.toFixed(1)}%
+                                </td>
+                              );
+                            })()}
+                          </tr>
+                          <tr>
+                            <td class="py-2.5">Scaled Distance (Z)</td>
+                            <td class="py-2.5 font-mono text-slate-900">{activeCalc.Z.toFixed(3)}</td>
+                            <td class="py-2.5 font-mono text-slate-500">{pinnedConfig.Z.toFixed(3)}</td>
+                            {(() => {
+                              const pct = ((activeCalc.Z - pinnedConfig.Z) / pinnedConfig.Z) * 100;
+                              return (
+                                <td class={`py-2.5 text-right font-mono ${pct >= 0 ? 'text-indigo-600' : 'text-rose-600'}`}>
+                                  {pct >= 0 ? '+' : ''}{pct.toFixed(1)}%
+                                </td>
+                              );
+                            })()}
+                          </tr>
+                          <tr class="bg-slate-50">
+                            <td class="py-2.5 font-bold">Reflected Overpressure</td>
+                            <td class="py-2.5 font-mono font-bold text-indigo-600">{formatPressure(activeCalc.pressureKpa)}</td>
+                            <td class="py-2.5 font-mono text-slate-500">{formatPressure(pinnedConfig.pressureKpa)}</td>
+                            {(() => {
+                              const pct = ((activeCalc.pressureKpa - pinnedConfig.pressureKpa) / pinnedConfig.pressureKpa) * 100;
+                              return (
+                                <td class={`py-2.5 text-right font-mono font-bold ${pct >= 0 ? 'text-indigo-600' : 'text-rose-600'}`}>
+                                  {pct >= 0 ? '+' : ''}{pct.toFixed(1)}%
+                                </td>
+                              );
+                            })()}
+                          </tr>
+                        </tbody>
+                      </table>
                     </div>
                   </div>
                 )}
-              </div>
 
-            </main>
+                {/* COLLAPSIBLE REFERENCE PANEL: ASSUMPTIONS & THEORY */}
+                <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                  <button
+                    onClick={() => setIsAssumptionsOpen(!isAssumptionsOpen)}
+                    class="w-full px-6 py-4 flex justify-between items-center bg-slate-50 hover:bg-slate-100/80 transition-colors border-b border-slate-200 text-left"
+                  >
+                    <div class="flex items-center gap-2">
+                      <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                      </svg>
+                      <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">
+                        Assumptions &amp; Correlations Used
+                      </h3>
+                    </div>
+                    <span>
+                      {isAssumptionsOpen ? (
+                        <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                      ) : (
+                        <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                      )}
+                    </span>
+                  </button>
+
+                  {isAssumptionsOpen && (
+                    <div class="p-6 space-y-4 text-xs text-slate-600 leading-relaxed max-h-[400px] overflow-y-auto">
+                      <div>
+                        <h4 class="font-bold text-slate-800 text-[13px] mb-1">Hopkinson-Cranz Blast Scaling Law</h4>
+                        <p>
+                          The scaled distance $Z$ represents the dimensional scaling of spherical blast waves:
+                        </p>
+                        <p class="font-mono bg-slate-50 p-2 rounded text-slate-700 my-1.5 border border-slate-100">
+                          Z = R / (W_tnt)^(1/3)
+                        </p>
+                        <p>
+                          where <strong class="text-slate-800">R</strong> is the standoff distance in meters, and <strong class="text-slate-800">W_tnt</strong> is the charge weight normalized to equivalent TNT mass in kilograms. The C4 mass $W_{\text{C4}}$ is converted using the equivalence factor:
+                        </p>
+                        <p class="font-mono bg-slate-50 p-2 rounded text-slate-700 my-1.5 border border-slate-100">
+                          W_tnt = (W_c4 / 1000) * equivalence_factor
+                        </p>
+                      </div>
+
+                      <hr class="border-slate-100" />
+
+                      <div>
+                        <h4 class="font-bold text-slate-800 text-[13px] mb-1">Empirical Reflected Overpressure Models</h4>
+                        <p class="mb-2">
+                          This calculator compares two standard methods to derive peak normal reflected pressure $P_r$:
+                        </p>
+                        <ul class="list-disc pl-5 space-y-1">
+                          <li>
+                            <strong class="text-slate-800">Henrych (1979) Correlation:</strong> First, incident peak overpressure ($P_{so}$) is calculated in bar via three regional polynomials based on the domain of $Z$. Reflected overpressure is then solved analytically using the classical Rankine-Hugoniot relation in air ($\gamma = 1.4, P_0 = 101.325\text{ kPa}$):
+                            <div class="font-mono bg-slate-50 p-2 rounded text-slate-700 my-1.5 border border-slate-100">
+                              P_r = 2 * P_so * (7 * P0 + 4 * P_so) / (7 * P0 + P_so)
+                            </div>
+                          </li>
+                          <li>
+                            <strong class="text-slate-800">Kingery-Bulmash (KB) Fit:</strong> Derived from standard US Army Technical Manuals, modeled here via log-log high-order polynomial fits. It maps experimental normal reflected blast measurements directly from scaled distance $Z$.
+                          </li>
+                        </ul>
+                      </div>
+
+                      <hr class="border-slate-100" />
+
+                      <div>
+                        <h4 class="font-bold text-slate-800 text-[13px] mb-1">Wave Planarity &amp; Tube Development Model</h4>
+                        <p>
+                          As a spherical blast wave enters a shock tube of diameter $D$, multiple reflections against the boundaries occurs. The wave is estimated to develop into a flat 1D planar propagation front after a development length $L_p$, approximated as:
+                        </p>
+                        <p class="font-mono bg-slate-50 p-2 rounded text-slate-700 my-1.5 border border-slate-100">
+                          L_planar = D * (3.0 + 1.2 * (R / D))
+                        </p>
+                        <p>
+                          The actual tube length $L$ is compared to this development requirement. The status is evaluated as:
+                        </p>
+                        <ul class="list-disc pl-5 space-y-1 my-1.5">
+                          <li><strong class="text-slate-800">Planar:</strong> If $L \ge 0.75 \times L_{\text{planar}}$ (fully established planar profile at exit).</li>
+                          <li><strong class="text-slate-800">Transitional:</strong> If $0.50 \le L/L_{\text{planar}} < 0.75$ (coalescing shockfront, slight curvature remains).</li>
+                          <li><strong class="text-slate-800">Non-planar:</strong> If $L < 0.50 \times L_{\text{planar}}$ (highly spherical and uneven pressure distribution).</li>
+                        </ul>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+              </main>
+            </div>
+
+            <footer class="mt-16 text-center text-xs text-slate-400 border-t border-slate-200 pt-6">
+              <p>Designed as a teaching and exploratory portal prototype for blast diagnostics and explosive shockwave research.</p>
+              <p class="mt-1">&copy; 2026. Terminal Ballistics Research Laboratory (TBRL) / Apex Collaboration. All rights reserved.</p>
+            </footer>
+
           </div>
-          
-          <footer class="mt-16 text-center text-xs text-slate-400 border-t border-slate-200 pt-6">
-            <p>Designed as a teaching and exploratory portal prototype for blast diagnostics and explosive shockwave research.</p>
-            <p class="mt-1">&copy; 2026. Terminal Ballistics Research Laboratory (TBRL) / Apex Collaboration. All rights reserved.</p>
-          </footer>
+        );
+      }
 
-        </div>
-      );
-    }
-
-    // Render the React application
-    const rootElement = document.getElementById('root');
-    const root = ReactDOM.createRoot(rootElement);
-    root.render(<App />);
-  </script>
-</body>
+      // Render the React application
+      const rootElement = document.getElementById('root');
+      const root = ReactDOM.createRoot(rootElement);
+      root.render(<App />);
+    </script>
+  </body>
 </html>
